@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="300" viewBox="0 0 260 300" role="img" aria-label="Khalti payment QR placeholder">
+  <rect width="260" height="300" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="130" y="34" text-anchor="middle" font-family="Poppins, system-ui, sans-serif" font-size="18" font-weight="700" fill="#5b2a8c">Khalti</text>
+  <!-- Faux QR pattern — replace this whole file with your shop's real Khalti QR -->
+  <g fill="#0f172a">
+    <rect x="40" y="52" width="52" height="52"/><rect x="52" y="64" width="28" height="28" fill="#ffffff"/><rect x="60" y="72" width="12" height="12" fill="#0f172a"/>
+    <rect x="168" y="52" width="52" height="52"/><rect x="180" y="64" width="28" height="28" fill="#ffffff"/><rect x="188" y="72" width="12" height="12" fill="#0f172a"/>
+    <rect x="40" y="180" width="52" height="52"/><rect x="52" y="192" width="28" height="28" fill="#ffffff"/><rect x="60" y="200" width="12" height="12" fill="#0f172a"/>
+    <rect x="116" y="52" width="12" height="12"/><rect x="140" y="52" width="12" height="12"/><rect x="104" y="64" width="12" height="12"/><rect x="128" y="64" width="12" height="12"/>
+    <rect x="104" y="104" width="12" height="12"/><rect x="140" y="104" width="12" height="12"/><rect x="164" y="104" width="12" height="12"/><rect x="188" y="104" width="12" height="12"/><rect x="200" y="104" width="12" height="12"/>
+    <rect x="40" y="128" width="12" height="12"/><rect x="76" y="128" width="12" height="12"/><rect x="104" y="128" width="12" height="12"/><rect x="128" y="128" width="12" height="12"/><rect x="176" y="128" width="12" height="12"/>
+    <rect x="116" y="152" width="12" height="12"/><rect x="152" y="152" width="12" height="12"/><rect x="176" y="152" width="12" height="12"/><rect x="200" y="152" width="12" height="12"/>
+    <rect x="104" y="180" width="12" height="12"/><rect x="140" y="180" width="12" height="12"/><rect x="164" y="180" width="12" height="12"/><rect x="200" y="180" width="12" height="12"/>
+    <rect x="116" y="204" width="12" height="12"/><rect x="152" y="204" width="12" height="12"/><rect x="188" y="204" width="12" height="12"/>
+    <rect x="104" y="220" width="12" height="12"/><rect x="140" y="220" width="12" height="12"/><rect x="176" y="220" width="12" height="12"/><rect x="200" y="220" width="12" height="12"/>
+  </g>
+  <text x="130" y="270" text-anchor="middle" font-family="Poppins, system-ui, sans-serif" font-size="11" fill="#94a3b8">Sample QR — replace with your shop's</text>
+  <text x="130" y="286" text-anchor="middle" font-family="Poppins, system-ui, sans-serif" font-size="11" fill="#94a3b8">real Khalti QR (public/qr/khalti.svg)</text>
+</svg>

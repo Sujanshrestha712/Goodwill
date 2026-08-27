@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    @apply bg-accent-500/25 text-accent-900;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition-all duration-200 focus:outline-none focus:ring-4 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+  }
+  /* Primary = dark orange, with a subtle gradient + glow lift */
+  .btn-primary {
+    @apply btn text-white shadow-glow focus:ring-accent-200/60
+           bg-gradient-to-br from-accent-400 via-accent-500 to-accent-600
+           hover:-translate-y-0.5 hover:shadow-glow hover:brightness-105;
+  }
+  /* Blue = dark blue */
+  .btn-blue {
+    @apply btn text-white shadow-glow-blue focus:ring-brand-300/50
+           bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900
+           hover:-translate-y-0.5 hover:brightness-110;
+  }
+  .btn-outline {
+    @apply btn border-2 border-brand-700 text-brand-700 hover:bg-brand-700 hover:text-white hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-100;
+  }
+  .card {
+    @apply bg-white rounded-2xl border border-slate-200/70 shadow-sm;
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1.5 hover:shadow-soft hover:border-brand-200;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition
+           focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+  }
+  .label {
+    @apply block text-sm font-medium text-slate-700 mb-1.5;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+  }
+  .section {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  /* Frosted-glass surface (nav, floating cards on dark) */
+  .glass {
+    @apply bg-white/80 backdrop-blur-md border border-white/40;
+  }
+  .glass-dark {
+    @apply bg-white/10 backdrop-blur-md border border-white/15;
+  }
+}
+
+@layer utilities {
+  /* Blue → orange gradient text */
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-600 via-brand-400 to-accent-500 bg-clip-text text-transparent;
+  }
+  /* Animated multi-stop gradient text (for hero) */
+  .text-gradient-anim {
+    @apply bg-gradient-to-r from-accent-300 via-accent-500 to-accent-300 bg-200 bg-clip-text text-transparent animate-gradient;
+  }
+  /* Soft animated background blob */
+  .blob {
+    @apply absolute rounded-full blur-3xl opacity-60 animate-blob pointer-events-none;
+  }
+  /* Marquee track (duplicate children for a seamless loop) */
+  .marquee-track {
+    @apply flex w-max animate-marquee;
+  }
+}
+
+/* Leaflet marker fix + rounded map corners */
+.leaflet-container {
+  @apply rounded-2xl z-0;
+  font-family: inherit;
+}
+
+/* Hide scrollbar for category chips */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "goodwill-drycleaners",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack dry cleaning website for Goodwill Drycleaners (Nepal)",
+  "scripts": {
+    "postinstall": "npm --prefix backend install && npm --prefix frontend install",
+    "setup": "npm --prefix backend install && npm --prefix frontend install && npm --prefix backend run seed",
+    "seed": "npm --prefix backend run seed",
+    "backend": "npm --prefix backend start",
+    "frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently -n backend,frontend -c blue,magenta \"npm --prefix backend start\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

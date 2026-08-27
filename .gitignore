@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env
+database/db.json
+database/db.json.tmp
+database/db.json.backup-before-sqlite
+database/db.sqlite
+database/db.sqlite-wal
+database/db.sqlite-shm
+backend/uploads/
+*.log
+.DS_Store
+
+# Claude Code local settings (machine-specific permission approvals)
+.claude/settings.local.json
+
+# Standalone debug/QA script — hardcodes live-signed JWT bearer tokens, never track it
+backend/_order_seq_test.mjs
