@@ -117,14 +117,18 @@ export default function Invoice() {
           {!order.totals.hasPending && (
             <div className="flex justify-between font-extrabold text-base border-t pt-2 mt-1"><span>Total</span><span className="text-accent-600">{npr(order.totals.grandTotal)}</span></div>
           )}
-          {order.totals.amountDueNow != null && (
+          {order.totals.amountDueNow > 0 ? (
             <>
               <div className={`flex justify-between text-brand-700 font-semibold${order.totals.hasPending ? ' border-t pt-2 mt-1' : ''}`}><span>Paid now ({order.totals.depositPercent}%)</span><span>{npr(order.totals.amountDueNow)}</span></div>
               {!order.totals.hasPending && order.totals.amountDueAtDelivery > 0 && (
                 <div className="flex justify-between"><span className="text-slate-500">Due at delivery</span><span>{npr(order.totals.amountDueAtDelivery)}</span></div>
               )}
             </>
-          )}
+          ) : order.totals.amountDueAtDelivery > 0 ? (
+            // No deposit was taken: don't print a "Paid now (0%) Rs 0" line,
+            // say what the customer actually owes at the door.
+            <div className={`flex justify-between text-brand-700 font-semibold${order.totals.hasPending ? ' border-t pt-2 mt-1' : ''}`}><span>Due at delivery (cash)</span><span>{npr(order.totals.amountDueAtDelivery)}</span></div>
+          ) : null}
           {order.membershipId && (
             <div className="flex justify-between text-xs text-brand-600 pt-1">
               <span>🎖️ {order.membershipId}</span><span>+{order.pointsEarned} Goodwill Points earned</span>

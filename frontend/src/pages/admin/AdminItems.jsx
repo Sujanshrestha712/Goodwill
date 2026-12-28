@@ -92,7 +92,7 @@ export default function AdminItems() {
                 <div><label htmlFor="item-price-max" className="label text-xs">Max price (NPR)</label><input id="item-price-max" type="number" className="input" value={form.priceMax} onChange={set('priceMax')} /></div>
                 <p className="col-span-2 text-xs text-slate-400 -mt-1">
                   Shown to customers as a range (e.g. "Rs. {form.priceMin || 'X'}–{form.priceMax || 'Y'}"). The real
-                  price is set per-order once the item is actually handled — customers pay Cash on Delivery for these.
+                  price is set per-order once the item is actually handled — the customer pays that item in cash at delivery, once the real price is set.
                 </p>
               </div>
             ) : (

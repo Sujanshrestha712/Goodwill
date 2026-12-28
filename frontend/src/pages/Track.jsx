@@ -109,14 +109,18 @@ export default function Track() {
               {!order.totals.hasPending && (
                 <div className="py-2 flex justify-between font-extrabold"><span>Total</span><span className="text-accent-600">{npr(order.totals.grandTotal)}</span></div>
               )}
-              {order.totals.amountDueNow != null && (
+              {order.totals.amountDueNow > 0 ? (
                 <>
                   <div className={`py-1 flex justify-between text-brand-700 font-semibold${order.totals.hasPending ? ' border-t pt-2' : ''}`}><span>Paid now ({order.totals.depositPercent}%)</span><span>{npr(order.totals.amountDueNow)}</span></div>
                   {!order.totals.hasPending && order.totals.amountDueAtDelivery > 0 && (
                     <div className="py-1 flex justify-between"><span className="text-slate-500">Due at delivery</span><span>{npr(order.totals.amountDueAtDelivery)}</span></div>
                   )}
                 </>
-              )}
+              ) : order.totals.amountDueAtDelivery > 0 ? (
+                // No deposit on this order — show the cash due instead of a
+                // meaningless "Paid now (0%) Rs 0" line.
+                <div className={`py-1 flex justify-between text-brand-700 font-semibold${order.totals.hasPending ? ' border-t pt-2' : ''}`}><span>Due at delivery (cash)</span><span>{npr(order.totals.amountDueAtDelivery)}</span></div>
+              ) : null}
             </div>
             {order.totals.hasPending && (
               <p className="mt-2 text-xs text-accent-600 bg-accent-50 rounded-lg px-3 py-2">

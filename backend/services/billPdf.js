@@ -127,13 +127,18 @@ export function buildBillPdf(order) {
         y += 18;
       }
 
-      if (order.totals.amountDueNow != null) {
+      if (order.totals.amountDueNow > 0) {
         drawRow(doc, y, [null, null, `Paid now (${order.totals.depositPercent}%)`, rs(order.totals.amountDueNow)], { bold: order.totals.hasPending, size: order.totals.hasPending ? 11 : 9, color: order.totals.hasPending ? '#d97706' : '#1d4ed8' });
         y += order.totals.hasPending ? 18 : 14;
         if (!order.totals.hasPending && order.totals.amountDueAtDelivery > 0) {
           drawRow(doc, y, [null, null, 'Due at delivery', rs(order.totals.amountDueAtDelivery)], { size: 9, color: '#475569' });
           y += 14;
         }
+      } else if (order.totals.amountDueAtDelivery > 0) {
+        // Plain Cash on Delivery — nothing was paid up front, so a
+        // "Paid now (0%) Rs 0" row would only confuse the customer.
+        drawRow(doc, y, [null, null, 'Due at delivery (cash)', rs(order.totals.amountDueAtDelivery)], { bold: order.totals.hasPending, size: order.totals.hasPending ? 11 : 9, color: order.totals.hasPending ? '#d97706' : '#1d4ed8' });
+        y += order.totals.hasPending ? 18 : 14;
       }
       y += 2;
 

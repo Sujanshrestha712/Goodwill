@@ -47,17 +47,23 @@ export function isForwardStatusMove(fromStatus, toStatus) {
 
 const ONLINE_METHODS = ['esewa', 'khalti', 'bank'];
 
-// Every order now needs a real upfront deposit — paid through one of the
-// online channels, with a screenshot as proof — never a fully-zero-now COD.
-// COD's deposit percentage is fixed by the shop (not the customer's choice);
-// choosing eSewa/Khalti/Bank directly lets the customer pick full or half.
-// Computed against the CONFIRMED total only (never the pending/range-priced
-// portion), so a deposit is always possible even when part of the cart's
-// price isn't determined yet.
-// Customer picks any deposit amount, as long as it clears the minimum —
-// COD's floor is lower since cash is still collected in person at delivery
-// either way; online has no such backstop, so it asks for more upfront.
-const COD_MIN_DEPOSIT_PERCENT = 25;
+// Deposits: the customer picks how much of the total to pay up front, as
+// long as it clears a method-specific floor. Computed against the CONFIRMED
+// total only (never the pending/range-priced portion), so a deposit is
+// always possible even when part of the cart's price isn't determined yet.
+//
+// COD's floor is 0: Cash on Delivery means what it says, and an order can be
+// placed with nothing paid now and the whole amount collected in cash at the
+// door. The slider is still there, so a customer who wants to prepay part of
+// it can. Choosing eSewa/Khalti/Bank directly means paying now by definition,
+// so those keep a real floor — there's no cash-at-the-door backstop on an
+// order the customer never intended to settle in person.
+//
+// A zero deposit means there is nothing to pay through a channel and nothing
+// to screenshot, so channel/proof are required only when depositPercent > 0
+// (see the payment block below). Phone OTP still gates every order either
+// way — the deposit is commitment against no-shows, not authentication.
+const COD_MIN_DEPOSIT_PERCENT = 0;
 const ONLINE_MIN_DEPOSIT_PERCENT = 30;
 
 // NPR-per-100-spent earn rate for membership points (order subtotal only —
@@ -374,32 +380,49 @@ router.post('/', asyncHandler(async (req, res) => {
   // single-use per order, never reusable for a second one.
   const otp = db.find('otps', (o) => o.phone === phone);
   if (!otp?.verified || Date.now() > otp.expiresAt)
-    return res.status(403).json({ error: 'Phone not verified. Complete OTP verification first.' });
+    // `code` is machine-readable on purpose: this route returns 403 for two
+    // unrelated reasons (a blocked phone, and an unverified/expired OTP), and
+    // the checkout page must tell them apart. A customer who has already paid
+    // and merely ran out the 5-minute clock gets offered re-verification in
+    // place; a blocked number must not be. Matching on the prose message would
+    // break the moment the wording changes.
+    return res.status(403).json({
+      code: 'otp_required',
+      error: 'Phone not verified. Complete OTP verification first.',
+    });
 
   const deliveryLoc = { lat: addressesObj.delivery?.lat ?? null, lng: addressesObj.delivery?.lng ?? null };
   const baseTotals = totalsFor(confirmedSubtotal, estimatedSubtotal, deliveryLoc, allQuickService);
 
-  // Payment: every order now needs a real upfront deposit, paid through one
-  // of the online channels with a screenshot as proof. The customer can pay
-  // as much of the total as they like, down to a method-specific floor —
-  // never trust the client's math, only that its chosen percent clears the
-  // minimum. Computed off the CONFIRMED total only, so this works fine even
-  // when the cart has a pending (range-priced) item — there's always a
-  // definite confirmed-portion amount to ask a deposit against.
+  // Payment: the customer chooses how much of the total to pay up front, down
+  // to a method-specific floor — never trust the client's math, only that its
+  // chosen percent clears the minimum. Computed off the CONFIRMED total only,
+  // so this works fine even when the cart has a pending (range-priced) item.
+  // COD's floor is 0, so a COD order may legitimately pay nothing up front.
   const method = ['cod', ...ONLINE_METHODS].includes(paymentObj.method) ? paymentObj.method : 'cod';
-  const channel = ONLINE_METHODS.includes(paymentObj.channel) ? paymentObj.channel : (method !== 'cod' ? method : null);
-  if (!channel)
-    return res.status(400).json({ error: 'Please choose a payment channel (eSewa, Khalti, or Bank Transfer) for your deposit.' });
   const minPercent = method === 'cod' ? COD_MIN_DEPOSIT_PERCENT : ONLINE_MIN_DEPOSIT_PERCENT;
   const requestedPercent = Math.round(Number(paymentObj.depositPercent));
   const depositPercent =
     Number.isFinite(requestedPercent) && requestedPercent >= minPercent && requestedPercent <= 100
       ? requestedPercent
       : minPercent; // default to the minimum if unset/invalid
-  const proofUrlStr = capStr(paymentObj.proofUrl, 120);
-  if (!PROOF_URL_RE.test(proofUrlStr))
-    return res.status(400).json({ error: 'Please upload your payment screenshot before placing the order.' });
-  const proofUrl = proofUrlStr;
+  // Only a non-zero deposit travels through a channel and leaves a screenshot.
+  // On a zero-deposit order both are forced empty rather than merely skipped:
+  // a client that sends them anyway must not leave the shop looking at a
+  // channel name and a screenshot for money nobody actually sent. An online
+  // method can never reach that branch — its floor is above zero.
+  const depositRequired = depositPercent > 0;
+  let channel = null;
+  let proofUrl = '';
+  if (depositRequired) {
+    channel = ONLINE_METHODS.includes(paymentObj.channel) ? paymentObj.channel : (method !== 'cod' ? method : null);
+    if (!channel)
+      return res.status(400).json({ error: 'Please choose a payment channel (eSewa, Khalti, or Bank Transfer) for your deposit.' });
+    const proofUrlStr = capStr(paymentObj.proofUrl, 120);
+    if (!PROOF_URL_RE.test(proofUrlStr))
+      return res.status(400).json({ error: 'Please upload your payment screenshot before placing the order.' });
+    proofUrl = proofUrlStr;
+  }
 
   // Optional membership phone number: if given, it must belong to a real
   // member — earns Goodwill Points on the item subtotal (never the delivery
@@ -478,8 +501,12 @@ router.post('/', asyncHandler(async (req, res) => {
       method,
       channel,
       depositPercent,
-      // Every order now has a deposit screenshot awaiting the shop's manual check.
-      status: 'pending',
+      // 'pending' = a deposit screenshot is waiting on the shop's manual
+      // check. A zero-deposit order has nothing to check, so it starts
+      // 'unpaid' — otherwise it would sit in the admin queue forever looking
+      // like an unverified payment, and the delivery screen would warn
+      // against handing the order over.
+      status: depositRequired ? 'pending' : 'unpaid',
       proofUrl,
     },
     verified: true,

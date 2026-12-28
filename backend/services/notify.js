@@ -27,9 +27,13 @@ export async function notifyNewOrder(order) {
   const totalLine = order.totals.hasPending
     ? `Total: ${rs(order.totals.grandTotal)} confirmed + item(s) pending pricing (see above)`
     : `Total: ${rs(order.totals.grandTotal)}`;
-  const depositLine = order.totals.amountDueNow != null
+  // A zero-deposit (plain Cash on Delivery) order has no "paid now" to
+  // report — say what is actually owed at the door instead.
+  const depositLine = order.totals.amountDueNow > 0
     ? `Paid now: ${rs(order.totals.amountDueNow)} (${order.totals.depositPercent}%)${order.totals.amountDueAtDelivery > 0 ? ` — Due at delivery: ${rs(order.totals.amountDueAtDelivery)}` : ''}`
-    : null;
+    : order.totals.amountDueAtDelivery > 0
+      ? `No deposit — collect ${rs(order.totals.amountDueAtDelivery)} in cash at delivery`
+      : null;
 
   const summary =
     `🧺 NEW ORDER — ${order.billNo}\n` +
@@ -72,9 +76,11 @@ export async function notifyNewOrder(order) {
         <tr><td colspan="2" align="right"><b>${order.totals.hasPending ? 'Confirmed Total' : 'Grand Total'}</b></td><td align="right"><b>${rs(
           order.totals.grandTotal
         )}</b></td></tr>
-        ${order.totals.amountDueNow != null ? `
+        ${order.totals.amountDueNow > 0 ? `
         <tr><td colspan="2" align="right">Paid now (${order.totals.depositPercent}%)</td><td align="right">${rs(order.totals.amountDueNow)}</td></tr>
         ${order.totals.amountDueAtDelivery > 0 ? `<tr><td colspan="2" align="right">Due at delivery</td><td align="right">${rs(order.totals.amountDueAtDelivery)}</td></tr>` : ''}
+        ` : order.totals.amountDueAtDelivery > 0 ? `
+        <tr><td colspan="2" align="right">Due at delivery (cash)</td><td align="right">${rs(order.totals.amountDueAtDelivery)}</td></tr>
         ` : ''}
       </table>
       ${order.totals.hasPending ? '<p style="color:#b45309;font-size:13px"><b>⚠️ This order has item(s) pending pricing</b> — set the final price in the admin panel once handled.</p>' : ''}

@@ -209,12 +209,16 @@ export default function AdminOrders() {
                                 </div>
                               )
                             )}
-                            {o.totals.amountDueNow != null && (
+                            {o.totals.amountDueNow > 0 ? (
                               <div className="mt-2 text-brand-700 font-medium">
                                 Paid now ({o.totals.depositPercent}%): {npr(o.totals.amountDueNow)}
                                 {o.totals.amountDueAtDelivery > 0 && <span className="text-slate-500 font-normal"> · Due at delivery: {npr(o.totals.amountDueAtDelivery)}</span>}
                               </div>
-                            )}
+                            ) : o.totals.amountDueAtDelivery > 0 ? (
+                              <div className="mt-2 text-brand-700 font-medium">
+                                No deposit · collect {npr(o.totals.amountDueAtDelivery)} in cash at delivery
+                              </div>
+                            ) : null}
                             {o.membershipId && (
                               <div className="mt-1 text-brand-600">🎖️ {o.membershipId} · +{o.pointsEarned} pts</div>
                             )}

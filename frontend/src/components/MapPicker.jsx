@@ -182,9 +182,23 @@ export default function MapPicker({ label, value, onChange, color = 'brand' }) {
           {marker && <Marker position={[marker.lat, marker.lng]} icon={icon} />}
         </MapContainer>
       </div>
-      {marker && (
-        <p className="mt-1.5 text-xs text-slate-500">
-          Pin set at {marker.lat.toFixed(5)}, {marker.lng.toFixed(5)} — tap the map to move it.
+      {/* Typing an address sets only `text` — a pin (lat/lng) is what actually
+          gets someone to the door, and checkout refuses to continue without
+          one. Say so here, the moment there is text but no pin, instead of
+          letting the customer discover it from a validation error after they
+          have filled in the rest of a long page. */}
+      {marker ? (
+        <p className="mt-1.5 text-xs text-green-700">
+          ✓ Pin set at {marker.lat.toFixed(5)}, {marker.lng.toFixed(5)} — tap the map to move it.
+        </p>
+      ) : query.trim() ? (
+        <p className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          ⚠️ No pin dropped yet. Choose one of the suggestions above, tap “📍 My location”,
+          or tap the map — we need the exact spot, not just the typed address.
+        </p>
+      ) : (
+        <p className="mt-1.5 text-xs text-slate-400">
+          Search above, tap “📍 My location”, or tap the map to drop a pin.
         </p>
       )}
     </div>

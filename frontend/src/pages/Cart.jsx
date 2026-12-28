@@ -115,7 +115,7 @@ export default function Cart() {
             </div>
             {hasPending && (
               <p className="text-xs text-accent-600 bg-accent-50 rounded-lg px-3 py-2 mt-1">
-                ⚠️ Some items are priced at delivery based on their condition. The exact total is confirmed then — Cash on Delivery only for this order.
+                ⚠️ Some items are priced at delivery based on their condition. The exact total is confirmed then, and that item is paid in cash at delivery.
               </p>
             )}
           </div>

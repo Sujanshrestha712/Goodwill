@@ -83,13 +83,22 @@ function nextAction(status) {
 
 // Out for Delivery is the moment this matters most: is there cash to collect,
 // or was this already paid online? Spelled out so there's no guessing at the door.
-// Every order now pays a deposit upfront (COD included) and the rest as a
-// cash balance at delivery — so what the delivery person collects is
-// totals.amountDueAtDelivery, never the full grandTotal. Falls back to the
-// full amount for legacy orders placed before deposits existed.
+// What the delivery person collects is totals.amountDueAtDelivery, never the
+// full grandTotal — part of it may already have been paid as a deposit.
+// Falls back to the full amount for legacy orders placed before deposits
+// existed.
+//
+// A Cash on Delivery order can have no deposit at all, which is normal and
+// must NOT read as "payment unconfirmed": there was no payment to confirm,
+// and the whole amount is simply collected at the door. Only an order that
+// does have a deposit can have one the shop hasn't verified yet.
 function paymentNote(o) {
   const channel = (o.payment.channel || o.payment.method).toUpperCase();
   const due = o.totals.amountDueAtDelivery ?? o.totals.grandTotal;
+  if ((o.totals.amountDueNow ?? 0) <= 0)
+    return due > 0
+      ? { text: `💰 Collect ${npr(due)} in cash — no deposit was taken on this order`, cls: 'bg-amber-50 text-amber-800 border border-amber-200' }
+      : { text: `✅ Nothing to collect`, cls: 'bg-green-50 text-green-700 border border-green-200' };
   if (o.payment.status !== 'paid')
     return { text: `⚠️ Deposit not yet confirmed (${channel}) — check with the shop before handing over`, cls: 'bg-red-50 text-red-700 border border-red-200' };
   if (due <= 0)
