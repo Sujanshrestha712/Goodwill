@@ -195,7 +195,14 @@ router.post('/forgot-password', asyncHandler(async (req, res) => {
     }
   }
 
-  const devHint = (process.env.OTP_PROVIDER || 'mock').toLowerCase() === 'mock' ? { devCode: code } : {};
+  // Same two-condition gate as routes/otp.js — see the full reasoning there
+  // for why an absent OTP_PROVIDER must not opt into returning a real code.
+  // This one guards a password-reset code, so the stakes are if anything
+  // higher: leaking it hands over the account itself, not just a checkout.
+  const devHint =
+    (process.env.OTP_PROVIDER || '').toLowerCase() === 'mock' && process.env.NODE_ENV !== 'production'
+      ? { devCode: code }
+      : {};
   res.json({ ok: true, channel, sentTo, membershipId, ...devHint });
 }));
 

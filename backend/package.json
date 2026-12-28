@@ -16,7 +16,7 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "nanoid": "^5.0.7",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.10",
     "pdfkit": "^0.19.1"
   }
 }

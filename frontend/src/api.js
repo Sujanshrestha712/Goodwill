@@ -18,7 +18,15 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    // Carry the HTTP status and any machine-readable code through, so callers
+    // can react to a specific failure (e.g. an expired OTP at checkout)
+    // instead of string-matching the human-readable message.
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    if (data.code) err.code = data.code;
+    throw err;
+  }
   return data;
 }
 

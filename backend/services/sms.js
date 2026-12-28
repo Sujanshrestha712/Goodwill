@@ -11,7 +11,7 @@ async function sendViaSparrow(to, text) {
   // Sparrow expects local 10-digit numbers (strip +977 country code).
   const local = to.replace(/^\+?977/, '').replace(/\D/g, '');
   const body = new URLSearchParams({ token, from, to: local, text });
-  const res = await fetch('http://api.sparrowsms.com/v2/sms/', {
+  const res = await fetch('https://api.sparrowsms.com/v2/sms/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,

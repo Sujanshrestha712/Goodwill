@@ -16,3 +16,10 @@ backend/uploads/
 
 # Standalone debug/QA script — hardcodes live-signed JWT bearer tokens, never track it
 backend/_order_seq_test.mjs
+
+# Project snapshot archives (dc.zip and friends). A zip of this folder
+# bundles backend/.env and the whole database/ directory verbatim, so
+# committing one leaks every secret the .env entry above exists to protect —
+# and keeps leaking it after the file is deleted again, since git retains the
+# blob in history. Ignore the whole class, not one filename.
+*.zip

@@ -66,7 +66,15 @@ router.post('/send', asyncHandler(async (req, res) => {
   // every phone number that ever requested a code.
   db.remove('otps', (o) => o.expiresAt < Date.now());
 
-  const code = genCode();
+  // NepalOTP's sandbox key (npot_test_...) always texts a fixed 123456 to the
+  // phone no matter what code we ask it to send — so while testing on that
+  // key, expect the same fixed code instead of a random one, otherwise the
+  // code the phone actually receives can never match what /verify checks.
+  // A real npot_live_ key sends the actual requested code, so this stops
+  // applying automatically the moment you switch to one.
+  const usingNepalOtpSandbox =
+    channel === 'sms' && (process.env.NEPALOTP_API_KEY || '').startsWith('npot_test_');
+  const code = usingNepalOtpSandbox ? '123456' : genCode();
   const expiresAt = Date.now() + OTP_TTL_MS;
 
   const existing = db.find('otps', (o) => o.phone === phone);
@@ -104,9 +112,27 @@ router.post('/send', asyncHandler(async (req, res) => {
     }
   }
 
-  // In mock mode we also return the code so you can test without a real SMS/email.
-  const devHint = (process.env.OTP_PROVIDER || 'mock').toLowerCase() === 'mock' ? { devCode: code } : {};
-  res.json({ ok: true, message: 'OTP sent', channel, channels: { sms: smsSent, email: emailSent }, ...devHint });
+  // Returning the real code in the HTTP response is a local-dev convenience
+  // only. Both conditions below are deliberate, and neither is enough alone:
+  //   - OTP_PROVIDER must be EXPLICITLY 'mock', not merely defaulted to it.
+  //     Everywhere else 'mock' is the no-keys-needed fallback for an absent
+  //     variable, which meant a deployment that simply forgot to set
+  //     OTP_PROVIDER handed the code to any caller — turning phone
+  //     verification (the only gate on order creation and membership
+  //     signup) into "ask the server for the code." A missing variable must
+  //     never opt into this; only an explicit one can.
+  //   - NODE_ENV must not say production, as a second, independent backstop.
+  // In mock mode the code is still printed to the server console (see
+  // services/sms.js), so local testing is unaffected — it just no longer
+  // travels over the wire to whoever asked.
+  const devHint =
+    (process.env.OTP_PROVIDER || '').toLowerCase() === 'mock' && process.env.NODE_ENV !== 'production'
+      ? { devCode: code }
+      : {};
+  // expiresAt lets the checkout page show the customer how long the code is
+  // good for. It is their own code's deadline, not a secret, and having the
+  // server state it avoids the page duplicating OTP_TTL_MS and drifting.
+  res.json({ ok: true, message: 'OTP sent', channel, expiresAt, channels: { sms: smsSent, email: emailSent }, ...devHint });
 }));
 
 // POST /api/otp/verify  { phone, code }

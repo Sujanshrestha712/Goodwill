@@ -36,6 +36,29 @@ if (weakSecret) {
   process.exit(1);
 }
 
+// A NepalOTP SANDBOX key (npot_test_...) always texts the fixed code 123456
+// no matter which code we ask it to send (see routes/otp.js, which matches
+// the code it stores to that fixed value so /verify can still succeed).
+// That makes phone verification — the ONLY gate on order creation and on
+// membership signup — something anyone can walk straight through for any
+// phone number they don't own. Unlike JWT_SECRET above, a sandbox key has a
+// legitimate use (testing on one is the entire point), so this can't refuse
+// to boot unconditionally the way a weak secret does. It refuses where the
+// consequence is real, and is otherwise impossible to miss at startup.
+if ((process.env.NEPALOTP_API_KEY || '').startsWith('npot_test_')) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error(
+      'FATAL: NEPALOTP_API_KEY is a sandbox key (npot_test_...), which fixes every SMS OTP to 123456 — ' +
+        'anyone could verify any phone number and place orders or sign up as its owner. ' +
+        'Switch to a live npot_live_ key before starting in production.'
+    );
+    process.exit(1);
+  }
+  console.warn('\n\u26a0\ufe0f  NEPALOTP_API_KEY is a SANDBOX key: every SMS OTP is the fixed code 123456.');
+  console.warn('   Phone verification is effectively open on this instance — anyone can verify any');
+  console.warn('   number, so do not expose it to the internet. Use a live npot_live_ key for that.\n');
+}
+
 // Whether to trust X-Forwarded-For for req.ip (and therefore every IP-based
 // rate limiter) is its own explicit setting — deliberately NOT tied to
 // NODE_ENV. Those are two different facts: "is this a real deployment" says
