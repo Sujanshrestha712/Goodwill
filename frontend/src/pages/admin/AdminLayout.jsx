@@ -42,7 +42,9 @@ export default function AdminLayout() {
       <div className="p-5 flex items-center gap-2 font-extrabold text-lg text-white border-b border-white/10">
         <span className="grid place-items-center w-8 h-8 rounded-lg bg-accent-500">G</span> Goodwill
       </div>
-      <nav className="flex-1 p-3 space-y-1">
+      {/* The nav scrolls on its own if the viewport is too short for every link —
+          without this the page-level scroll used to reveal them, and that is gone. */}
+      <nav className="flex-1 overflow-y-auto p-3 space-y-1">
         {nav.map((n) => (
           <NavLink
             key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
@@ -65,7 +67,12 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-100">
+    // h-screen (not min-h-screen) + overflow-hidden pins the shell to exactly one
+    // viewport, so the page itself never scrolls. Scrolling is delegated to <main>
+    // below, which keeps the sidebar and its nav fixed in place while the content
+    // area moves. With min-h-screen the shell grew with the content and the whole
+    // page scrolled as a unit, carrying the sidebar off the top of the screen.
+    <div className="h-screen flex bg-slate-100 overflow-hidden">
       <div className="hidden md:flex">{Sidebar}</div>
       {open && (
         <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
@@ -79,7 +86,7 @@ export default function AdminLayout() {
           <button onClick={() => setOpen(true)} aria-label="Open navigation menu" className="p-2"><svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 7h18M4 13h18M4 19h18" strokeLinecap="round" /></svg></button>
           <span className="font-bold">Goodwill Admin</span>
         </header>
-        <main className="flex-1 p-4 sm:p-6 overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
