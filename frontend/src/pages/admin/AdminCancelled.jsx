@@ -18,7 +18,11 @@ export default function AdminCancelled() {
   async function load() {
     setLoading(true);
     try {
-      setOrders(await api.adminOrders('?status=Cancelled'));
+      // The endpoint answers with an envelope - { orders, total, limit,
+      // offset } - not a bare array. Storing the envelope and then calling
+      // .map() on it crashed this page on every visit.
+      const res = await api.adminOrders('?status=Cancelled');
+      setOrders(res.orders ?? []);
     } finally {
       setLoading(false);
     }
