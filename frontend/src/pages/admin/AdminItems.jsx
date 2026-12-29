@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import api, { npr } from '../../api.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import { QuickServiceIcon } from '../../components/Icons.jsx';
+import { fileToCompressedDataUrl } from '../../utils/image.js';
+import { QuickServiceIcon, PhotoIcon, CloseIcon, WarningIcon } from '../../components/Icons.jsx';
 
-const blank = { name: '', category: '', priceType: 'fixed', priceNPR: '', priceMin: '', priceMax: '', unit: 'piece', image: '', active: true, quickService: false };
+// imageDataUrl is the newly-picked file, held locally until Save - nothing is
+// written to the server until the whole item is saved, so abandoning an edit
+// can't leave an orphaned file on disk.
+const blank = { name: '', category: '', priceType: 'fixed', priceNPR: '', priceMin: '', priceMax: '', unit: 'piece', image: '', imageDataUrl: '', active: true, quickService: false };
 
 export default function AdminItems() {
   useDocumentTitle('Admin · Catalog');
@@ -11,13 +15,16 @@ export default function AdminItems() {
   const [editing, setEditing] = useState(null); // null | 'new' | item.id
   const [form, setForm] = useState(blank);
   const [error, setError] = useState('');
+  // The address box stays out of the way unless asked for: uploading is the
+  // normal path now, pasting a link the exception.
+  const [showImageUrl, setShowImageUrl] = useState(false);
 
   async function load() {
     setItems(await api.adminItems());
   }
   useEffect(() => { load(); }, []);
 
-  function startNew() { setForm(blank); setEditing('new'); setError(''); }
+  function startNew() { setForm(blank); setEditing('new'); setError(''); setShowImageUrl(false); }
   function startEdit(item) {
     setForm({
       ...blank,
@@ -27,8 +34,25 @@ export default function AdminItems() {
     });
     setEditing(item.id);
     setError('');
+    setShowImageUrl(false);
   }
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Shrink before upload: a modern phone photo is several MB, and the server
+  // body limit is 5 MB. 900px is plenty for a catalog thumbnail.
+  async function onImageSelect(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // let the same file be re-picked after a failure
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setError('Please choose an image file (PNG, JPG or WEBP).');
+    setError('');
+    try {
+      const dataUrl = await fileToCompressedDataUrl(file, 900, 0.8);
+      setForm((f) => ({ ...f, imageDataUrl: dataUrl }));
+    } catch (err) {
+      setError(err.message || 'Could not read that image.');
+    }
+  }
 
   async function save() {
     setError('');
@@ -102,7 +126,67 @@ export default function AdminItems() {
           </div>
 
           <div className="mt-4"><label htmlFor="item-unit" className="label">Unit</label><input id="item-unit" className="input" value={form.unit} onChange={set('unit')} placeholder="piece / set / panel" /></div>
-          <div className="mt-4"><label htmlFor="item-image" className="label">Image URL</label><input id="item-image" className="input" value={form.image} onChange={set('image')} placeholder="https://…" /></div>
+          <div className="mt-4">
+            <span className="label">Photo</span>
+            <div className="flex items-start gap-4">
+              <div className="w-24 h-24 shrink-0 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center overflow-hidden">
+                {form.imageDataUrl || form.image ? (
+                  <img
+                    src={form.imageDataUrl || form.image}
+                    alt="Item preview"
+                    className="w-full h-full object-cover"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                ) : (
+                  <PhotoIcon size={26} className="text-slate-300" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap gap-2">
+                  <label className="btn-outline !py-1.5 !px-3 text-sm cursor-pointer inline-flex items-center gap-1.5">
+                    <PhotoIcon size={14} />
+                    {form.imageDataUrl || form.image ? 'Replace photo' : 'Upload photo'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onImageSelect} />
+                  </label>
+                  {(form.imageDataUrl || form.image) && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, image: '', imageDataUrl: '' }))}
+                      className="btn-ghost !py-1.5 !px-3 text-sm inline-flex items-center gap-1.5"
+                    >
+                      <CloseIcon size={14} /> Remove
+                    </button>
+                  )}
+                </div>
+                {form.imageDataUrl ? (
+                  <p className="mt-1.5 text-xs text-green-600">New photo ready — it's saved when you press Save.</p>
+                ) : (
+                  <p className="mt-1.5 text-xs text-slate-400">PNG, JPG or WEBP. Resized automatically.</p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowImageUrl((v) => !v)}
+                  className="mt-1 text-xs text-brand-600 hover:underline"
+                >
+                  {showImageUrl ? 'Hide address field' : 'Or use a photo hosted elsewhere'}
+                </button>
+              </div>
+            </div>
+            {showImageUrl && (
+              <div className="mt-2">
+                <label htmlFor="item-image" className="sr-only">Image address</label>
+                <input
+                  id="item-image" className="input" value={form.image}
+                  onChange={(e) => setForm((f) => ({ ...f, image: e.target.value, imageDataUrl: '' }))}
+                  placeholder="https://…"
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  <WarningIcon size={11} className="mr-1" />
+                  Must start with https:// — the shop does not control that file, so it can change or vanish.
+                </p>
+              </div>
+            )}
+          </div>
 
           <label className="flex items-center gap-2 mt-3 text-sm">
             <input type="checkbox" checked={form.active !== false} onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))} className="accent-brand-700" />

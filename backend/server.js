@@ -132,6 +132,14 @@ app.use((err, _req, res, _next) => {
   if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
     return res.status(400).json({ error: 'Invalid JSON in request body.' });
   }
+  // Likewise a body over express.json's limit: that is someone sending a
+  // photo straight off a phone camera, not a fault here. Reported as a 500 it
+  // reached the uploader as "something went wrong", which gives them nothing
+  // to act on — the per-upload size checks in services/uploads.js never get a
+  // chance to produce their own message, because the body is refused first.
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'That file is too large. Please use a smaller image (under about 3 MB).' });
+  }
   // A malformed percent-encoded URL segment (e.g. a bad %-sequence in a path
   // param) throws here too — Express decodes route params before a handler
   // ever runs, so this is a client mistake in the URL, not a server fault.

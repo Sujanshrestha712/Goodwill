@@ -63,6 +63,16 @@ export function saveQrImage(dataUrl) {
   return saveImage(dataUrl, { prefix: 'qr', maxBytes: 2 * 1024 * 1024, label: 'QR code' });
 }
 
+// Admin-uploaded catalog photo for a service item, so the shop can put a real
+// picture on an item from the admin page instead of hunting for a URL to paste.
+export function saveItemImage(dataUrl) {
+  return saveImage(dataUrl, { prefix: 'item', maxBytes: 3 * 1024 * 1024, label: 'photo' });
+}
+
+// Only a file we issued can be deleted as an item's old image — so replacing
+// or deleting an item can never be used to unlink someone else's upload.
+export const ITEM_IMAGE_URL_RE = /^\/uploads\/item_[A-Za-z0-9_-]{20}\.(png|jpg|webp)$/;
+
 // Delivery-staff condition/damage photo, attached to an order for the shop's
 // (and customer's) records.
 export function saveDeliveryPhoto(dataUrl) {
