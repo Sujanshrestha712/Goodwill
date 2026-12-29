@@ -37,6 +37,9 @@ export const api = {
   verifyOtp: (phone, code) => request('/otp/verify', { method: 'POST', body: { phone, code } }),
   createOrder: (payload) => request('/orders', { method: 'POST', body: payload }),
   trackOrder: (id) => request(`/orders/track/${encodeURIComponent(id)}`),
+  // Recovering a lost order history. Gated server-side on a live phone OTP:
+  // a phone number alone must never list someone's orders.
+  myOrders: (phone) => request('/orders/mine', { method: 'POST', body: { phone } }),
   cancelOrder: (id, reason) => request(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'PATCH', body: { reason } }),
   uploadPaymentProof: (dataUrl) => request('/orders/payment-proof', { method: 'POST', body: { dataUrl } }),
   quoteOrder: (cart, delivery, pickup, membershipId, redeemCode) =>
@@ -120,9 +123,13 @@ export function dueBadge(dateStr, label, warnDays = 0) {
   today.setHours(0, 0, 0, 0);
   const d = new Date(`${dateStr}T00:00:00`);
   const diffDays = Math.round((d - today) / 86400000);
-  if (diffDays < 0) return { text: `⚠️ ${label} overdue`, cls: 'bg-red-100 text-red-700 border border-red-300' };
-  if (diffDays === 0) return { text: `🔔 ${label} today`, cls: 'bg-amber-100 text-amber-700 border border-amber-300' };
-  if (diffDays <= warnDays) return { text: `⏰ ${label} in ${diffDays} day${diffDays > 1 ? 's' : ''}`, cls: 'bg-sky-100 text-sky-700 border border-sky-300' };
+  // `icon` names which icon the caller should draw, rather than baking a
+  // glyph into `text`. This file is plain JS with no JSX, and more to the
+  // point a data helper should not be choosing pictures — it reports the
+  // urgency, the component renders it.
+  if (diffDays < 0) return { icon: 'overdue', text: `${label} overdue`, cls: 'bg-red-100 text-red-700 border border-red-300' };
+  if (diffDays === 0) return { icon: 'today', text: `${label} today`, cls: 'bg-amber-100 text-amber-700 border border-amber-300' };
+  if (diffDays <= warnDays) return { icon: 'soon', text: `${label} in ${diffDays} day${diffDays > 1 ? 's' : ''}`, cls: 'bg-sky-100 text-sky-700 border border-sky-300' };
   return null;
 }
 

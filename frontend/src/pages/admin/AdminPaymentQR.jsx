@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import api from '../../api.js';
 import { fileToCompressedDataUrl } from '../../utils/image.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { Dot, BankIcon, CheckIcon } from '../../components/Icons.jsx';
 
 // QR codes stay small and lossless (png) — mirrors the pattern used for
 // profile photos, but without JPEG artifacts that risk breaking scannability.
 const toQrDataUrl = (file) => fileToCompressedDataUrl(file, 640, 0.85, 'image/png');
 
 const METHODS = [
-  { id: 'esewa', label: 'eSewa', icon: '🟢', placeholder: '/qr/esewa.svg' },
-  { id: 'khalti', label: 'Khalti', icon: '🟣', placeholder: '/qr/khalti.svg' },
+  { id: 'esewa', label: 'eSewa', dotClass: 'bg-[#60bb46]', placeholder: '/qr/esewa.svg' },
+  { id: 'khalti', label: 'Khalti', dotClass: 'bg-[#5c2d91]', placeholder: '/qr/khalti.svg' },
 ];
 
-function QrCard({ method, label, icon, placeholder, qr, onUploaded, onRemoved }) {
+function QrCard({ method, label, dotClass, placeholder, qr, onUploaded, onRemoved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,7 +51,7 @@ function QrCard({ method, label, icon, placeholder, qr, onUploaded, onRemoved })
 
   return (
     <div className="card p-6 flex flex-col items-center text-center">
-      <div className="text-2xl mb-1">{icon}</div>
+      <div className="mb-1"><Dot className={dotClass} size={14} /></div>
       <h3 className="font-bold text-lg mb-3">{label}</h3>
 
       <div className="rounded-2xl border-2 border-dashed border-slate-200 p-4 grid place-items-center w-full">
@@ -176,7 +177,7 @@ function BankCard({ bank, onSaved }) {
   return (
     <div className="card p-6">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-2xl">🏦</span>
+        <BankIcon size={22} className="text-brand-700" />
         <h3 className="font-bold text-lg">Bank Transfer</h3>
         {isSet ? (
           <span className="badge bg-emerald-100 text-emerald-700 ml-1">Live at checkout</span>
@@ -230,7 +231,7 @@ function BankCard({ bank, onSaved }) {
       </div>
 
       {error && <div className="mt-3 text-xs text-red-600">{error}</div>}
-      {saved && <div className="mt-3 text-xs text-emerald-600">✓ Saved.</div>}
+      {saved && <div className="mt-3 text-xs text-emerald-600 inline-flex items-center gap-1"><CheckIcon size={12} /> Saved.</div>}
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={save} disabled={busy} className="btn-primary text-sm">{busy ? 'Saving…' : 'Save Bank Details'}</button>
@@ -279,7 +280,7 @@ export default function AdminPaymentQR() {
                 key={m.id}
                 method={m.id}
                 label={m.label}
-                icon={m.icon}
+                dotClass={m.dotClass}
                 placeholder={m.placeholder}
                 qr={qr[m.id]}
                 onUploaded={(updated) => setQr((q) => ({ ...q, [m.id]: updated }))}

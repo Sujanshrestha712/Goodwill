@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { DeliveryIcon } from '../../components/Icons.jsx';
 import api from '../../api.js';
 import PasswordInput from '../../components/PasswordInput.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
@@ -39,7 +40,7 @@ export default function DeliveryLogin() {
       <div className="blob w-96 h-96 bg-brand-400/40 bottom-[-6rem] left-[-4rem] [animation-delay:-6s]" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative card p-8 w-full max-w-sm">
         <div className="flex items-center gap-2 font-display font-extrabold text-xl mb-1">
-          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow">🚚</span>
+          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow"><DeliveryIcon size={20} /></span>
           Goodwill Delivery
         </div>
         <p className="text-sm text-slate-500 mb-1">Sign in to see today's delivery queue.</p>

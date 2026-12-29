@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { TrophyIcon, EditIcon, PhoneIcon, MailIcon, LocationIcon, CelebrateIcon } from '../../components/Icons.jsx';
 import api, { npr } from '../../api.js';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { fileToCompressedDataUrl } from '../../utils/image.js';
@@ -110,7 +111,7 @@ export default function MembershipDashboard() {
       <header className="sticky top-0 z-40 bg-gradient-to-r from-brand-800 to-brand-950 text-white">
         <div className="section flex items-center justify-between h-16">
           <div className="flex items-center gap-2 font-display font-extrabold text-lg min-w-0">
-            <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 shadow-glow shrink-0">🏆</span>
+            <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 shadow-glow shrink-0"><TrophyIcon size={18} /></span>
             <span className="truncate">Goodwill Membership</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -133,7 +134,7 @@ export default function MembershipDashboard() {
                 </div>
               )}
               <label aria-label="Change profile photo" className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-accent-500 text-white grid place-items-center cursor-pointer shadow ${uploading ? 'opacity-60 pointer-events-none' : ''}`}>
-                {uploading ? '…' : '✎'}
+                {uploading ? '…' : <EditIcon size={14} />}
                 <input type="file" accept="image/*" className="hidden" onChange={onPhotoSelect} disabled={uploading} />
               </label>
             </div>
@@ -142,9 +143,9 @@ export default function MembershipDashboard() {
           </div>
 
           <div className="mt-5 space-y-2 text-sm text-slate-600">
-            <div>📞 {member.phone}</div>
-            <div>✉️ {member.email}</div>
-            <div>📍 {member.location}</div>
+            <div className="flex items-center gap-2"><PhoneIcon size={14} className="text-slate-400" /> {member.phone}</div>
+            <div className="flex items-center gap-2"><MailIcon size={14} className="text-slate-400" /> {member.email}</div>
+            <div className="flex items-center gap-2"><LocationIcon size={14} className="text-slate-400" /> {member.location}</div>
             <div className="text-xs text-slate-400">Member since {new Date(member.createdAt).toLocaleDateString()}</div>
           </div>
 
@@ -168,7 +169,7 @@ export default function MembershipDashboard() {
               {justRedeemed ? (
                 <motion.div key="success" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   className="rounded-xl bg-green-50 border border-green-200 p-4 text-center">
-                  <div className="text-2xl">🎉</div>
+                  <CelebrateIcon size={26} className="mx-auto text-green-600" />
                   <div className="mt-1 text-sm text-green-700">
                     <b>{npr(justRedeemed.discountNPR)}</b> discount ready! Taking you to shop…
                   </div>

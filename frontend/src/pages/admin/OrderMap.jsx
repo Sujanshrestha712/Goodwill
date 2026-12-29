@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import api from '../../api.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { Dot } from '../../components/Icons.jsx';
 
 // `color` becomes raw innerHTML below — only ever call this with one of the
 // hardcoded hex constants defined right after this function, never with
@@ -33,8 +34,8 @@ export default function OrderMap() {
     <div>
       <h1 className="text-2xl font-extrabold mb-1">Route Planning Map</h1>
       <p className="text-slate-500 mb-4">
-        All active orders. <span className="text-brand-600 font-semibold">● Blue = pickup</span>,{' '}
-        <span className="text-accent-600 font-semibold">● Orange = delivery</span>.
+        All active orders. <span className="text-brand-600 font-semibold inline-flex items-center gap-1"><Dot className="bg-brand-600" size={8} /> Blue = pickup</span>,{' '}
+        <span className="text-accent-600 font-semibold inline-flex items-center gap-1"><Dot className="bg-accent-600" size={8} /> Orange = delivery</span>.
       </p>
       {error && <div className="text-red-500 mb-3">{error}</div>}
 

@@ -3,7 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext.jsx';
 import api, { npr, shortAddress } from '../api.js';
+import {
+  Dot, CashIcon, BankIcon, CheckIcon, SuccessIcon, ErrorIcon, WarningIcon,
+  MemberIcon, QuickServiceIcon, LocationIcon, CelebrateIcon, DeliveryIcon,
+  ReceiptIcon, SmsIcon, MailIcon, DevModeIcon,
+} from '../components/Icons.jsx';
 import { loadDraft, saveDraft } from '../draft.js';
+import { rememberOrder } from '../orderHistory.js';
 import { fileToCompressedDataUrl } from '../utils/image.js';
 import MapPicker from '../components/MapPicker.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -83,11 +89,11 @@ const PAYMENT_METHODS = [
     id: 'cod',
     label: `Cash on Delivery`,
     desc: `Pay nothing now — the full amount in cash when we deliver. You can still prepay part of it if you'd like`,
-    icon: '💵',
+    Icon: CashIcon,
   },
-  { id: 'esewa', label: 'eSewa', desc: `Pay now by QR — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, icon: '🟢' },
-  { id: 'khalti', label: 'Khalti', desc: `Pay now by QR — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, icon: '🟣' },
-  { id: 'bank', label: 'Bank Transfer', desc: `Transfer to our account now — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, icon: '🏦' },
+  { id: 'esewa', label: 'eSewa', desc: `Pay now by QR — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, dotClass: 'bg-[#60bb46]' },
+  { id: 'khalti', label: 'Khalti', desc: `Pay now by QR — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, dotClass: 'bg-[#5c2d91]' },
+  { id: 'bank', label: 'Bank Transfer', desc: `Transfer to our account now — in full, or any amount from ${ONLINE_MIN_DEPOSIT_PERCENT}%`, Icon: BankIcon },
 ];
 const PAYMENT_LABELS = { esewa: 'eSewa', khalti: 'Khalti', bank: 'Bank Transfer' };
 // Fallback QR images (used until the admin uploads real ones from the Payment QR page).
@@ -601,6 +607,9 @@ export default function Checkout() {
         redeemCode: pendingDiscount?.code || undefined,
       };
       const { order } = await api.createOrder(payload);
+      // Remember it on this device so the customer can find it again
+      // without being a member and without keeping the Order ID.
+      rememberOrder(order);
       localStorage.removeItem('gw_pending_discount');
       clear();
       navigate(`/invoice/${order.id}`, { state: { justPlaced: true } });
@@ -633,7 +642,7 @@ export default function Checkout() {
             <div className={`w-8 h-8 rounded-full grid place-items-center text-sm font-bold shrink-0 ${
               i < step ? 'bg-green-500 text-white' : i === step ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-500'
             }`}>
-              {i < step ? '✓' : i + 1}
+              {i < step ? <CheckIcon size={15} strokeWidth={3} /> : i + 1}
             </div>
             <span className={`text-sm font-medium truncate ${i === step ? 'text-brand-700' : 'text-slate-400'}`}>{s}</span>
             {i < STEPS.length - 1 && <div className={`flex-1 h-0.5 ${i < step ? 'bg-green-500' : 'bg-slate-200'}`} />}
@@ -673,7 +682,7 @@ export default function Checkout() {
 
                   {loggedInMember ? (
                     <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                      ✅ Logged in as <b>{loggedInMember.name}</b> ({loggedInMember.membershipId}) — {loggedInMember.points} points. Details filled in below.
+                      <SuccessIcon size={14} className="mr-1" />Logged in as <b>{loggedInMember.name}</b> ({loggedInMember.membershipId}) — {loggedInMember.points} points. Details filled in below.
                     </p>
                   ) : memberLoginOpen ? (
                     <div className="rounded-xl bg-brand-50 px-3 py-3 space-y-2.5">
@@ -699,7 +708,7 @@ export default function Checkout() {
                     </div>
                   ) : (
                     <button type="button" onClick={() => setMemberLoginOpen(true)} className="text-sm text-brand-700 font-medium hover:underline">
-                      🎖️ Already a member? Log in to autofill your details
+                      <MemberIcon size={14} className="mr-1" />Already a member? Log in to autofill your details
                     </button>
                   )}
 
@@ -733,7 +742,7 @@ export default function Checkout() {
                   </div>
                   {quote?.quickServiceEligible && (
                     <div className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-accent-50 to-orange-50 border border-accent-200 px-4 py-2.5 text-sm font-semibold text-accent-700">
-                      ⚡ This order qualifies for Quick Service — next-day delivery available!
+                      <QuickServiceIcon size={14} className="mr-1 fill-current" />This order qualifies for Quick Service — next-day delivery available!
                     </div>
                   )}
                   <div>
@@ -755,17 +764,17 @@ export default function Checkout() {
                 </div>
 
                 <div ref={pickupRef} tabIndex={-1} className={`card p-6 space-y-4 outline-none scroll-mt-24${hasFieldError('pickup') ? ' ring-2 ring-red-400' : ''}`}>
-                  <h2 className="font-bold text-lg">📍 Pickup Location</h2>
+                  <h2 className="font-bold text-lg flex items-center gap-2"><LocationIcon size={18} /> Pickup Location</h2>
                   <p className="text-xs text-slate-400 -mt-2">We collect laundry ourselves, so pickup is only available within Kathmandu Valley (Kathmandu, Bhaktapur, Lalitpur).</p>
                   <MapPicker label="Pickup address" value={pickup} onChange={(v) => { setPickup(v); clearFieldError('pickup'); }} />
                   {quote?.pickupInValley === false && (
                     <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm font-medium">
-                      ⚠️ This pin looks outside Kathmandu Valley. Sorry, we can't send someone to pick up from here — please choose a pickup point within Kathmandu, Bhaktapur or Lalitpur.
+                      <WarningIcon size={14} className="mr-1" />This pin looks outside Kathmandu Valley. Sorry, we can't send someone to pick up from here — please choose a pickup point within Kathmandu, Bhaktapur or Lalitpur.
                     </div>
                   )}
                   {quote?.pickupInQuickZone === false && (
                     <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm font-medium">
-                      ⚡⚠️ This pin is outside our Quick Service zone. Quick Service needs pickup inside the fast-service area (or within 1km of it) — choose a different spot, or switch to normal service.
+                      <QuickServiceIcon size={14} className="mr-1 fill-current" />This pin is outside our Quick Service zone. Quick Service needs pickup inside the fast-service area (or within 1km of it) — choose a different spot, or switch to normal service.
                     </div>
                   )}
                 </div>
@@ -779,7 +788,7 @@ export default function Checkout() {
                   {!sameAddress && <MapPicker label="Delivery address" value={delivery} onChange={(v) => { setDelivery(v); clearFieldError('delivery'); }} />}
                   {quote?.deliveryInQuickZone === false && (
                     <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm font-medium">
-                      ⚡⚠️ This pin is outside our Quick Service zone. Quick Service needs delivery inside the fast-service area (or within 1km of it) — choose a different spot, or switch to normal service.
+                      <QuickServiceIcon size={14} className="mr-1 fill-current" />This pin is outside our Quick Service zone. Quick Service needs delivery inside the fast-service area (or within 1km of it) — choose a different spot, or switch to normal service.
                     </div>
                   )}
                 </div>
@@ -788,11 +797,11 @@ export default function Checkout() {
                 {liveFreeDelivery ? (
                   <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
                     className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 px-4 py-3 text-sm font-semibold text-green-700">
-                    <span className="text-lg">🎉</span> You've unlocked FREE delivery!
+                    <CelebrateIcon size={18} /> You've unlocked FREE delivery!
                   </motion.div>
                 ) : (
                   <div className="flex items-start gap-2 rounded-xl bg-gradient-to-r from-accent-50 to-orange-50 border border-accent-200 px-4 py-3 text-sm font-medium text-accent-700">
-                    <span className="text-lg leading-none mt-0.5">🚚</span>
+                    <DeliveryIcon size={18} className="mt-0.5" />
                     <span>
                       {subtotal > 0
                         ? <>
@@ -808,7 +817,7 @@ export default function Checkout() {
                 {pendingDiscount && (
                   <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
                     className="flex items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-brand-50 to-accent-50 border border-brand-200 px-4 py-3 text-sm">
-                    <span className="font-medium text-brand-700">🎉 Discount applied: <b>-{npr(pendingDiscount.discountNPR)}</b> (code {pendingDiscount.code})</span>
+                    <span className="font-medium text-brand-700"><CelebrateIcon size={14} className="mr-1" />Discount applied: <b>-{npr(pendingDiscount.discountNPR)}</b> (code {pendingDiscount.code})</span>
                     <button
                       type="button"
                       onClick={() => { localStorage.removeItem('gw_pending_discount'); setPendingDiscount(null); }}
@@ -823,7 +832,7 @@ export default function Checkout() {
                     This used to be a second always-visible phone field, so almost everyone
                     was asked to type the same number twice with no explanation of why. */}
                 <div className="card p-6 space-y-3">
-                  <h2 className="font-bold text-lg">🎖️ Goodwill Points <span className="text-sm font-normal text-slate-400">(optional)</span></h2>
+                  <h2 className="font-bold text-lg flex items-center gap-2"><MemberIcon size={18} /> Goodwill Points <span className="text-sm font-normal text-slate-400">(optional)</span></h2>
                   <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox" className="mt-0.5 w-4 h-4 accent-brand-700"
@@ -865,11 +874,11 @@ export default function Checkout() {
                         <p className="text-xs text-slate-400">Checking…</p>
                       ) : membershipName ? (
                         <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                          ✅ Welcome back, <b>{membershipName}</b>! You'll earn Goodwill Points on this order.
+                          <SuccessIcon size={14} className="mr-1" />Welcome back, <b>{membershipName}</b>! You'll earn Goodwill Points on this order.
                         </p>
                       ) : membershipError ? (
                         <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
-                          ❌ {membershipError} Untick the box above to continue without membership.
+                          <ErrorIcon size={14} className="mr-1" />{membershipError} Untick the box above to continue without membership.
                         </p>
                       ) : null}
                     </>
@@ -990,11 +999,11 @@ export default function Checkout() {
                         {/* memberPhone still holds the untouched "+977" placeholder
                             whenever the points go to the number already typed
                             above, so this has to read the effective one. */}
-                        <dd>🎖️ {membershipName} · {memberPhoneEffective}</dd>
+                        <dd className="flex items-center gap-1.5"><MemberIcon size={13} /> {membershipName} · {memberPhoneEffective}</dd>
                       </div>
                     )}
                   </dl>
-                  {liveDiscountNPR > 0 && <p className="mt-3 text-green-600 font-medium">🎉 You saved {npr(liveDiscountNPR)} with your Goodwill Points discount!</p>}
+                  {liveDiscountNPR > 0 && <p className="mt-3 text-green-600 font-medium"><CelebrateIcon size={14} className="mr-1" />You saved {npr(liveDiscountNPR)} with your Goodwill Points discount!</p>}
                 </div>
                 <div className="card p-6 space-y-3">
                   <h2 className="font-bold text-lg">How would you like to pay?</h2>
@@ -1008,7 +1017,9 @@ export default function Checkout() {
                   {PAYMENT_METHODS.filter((p) => p.id !== 'bank' || bankInfo).map((p) => (
                     <label key={p.id} className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition ${payment === p.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
                       <input type="radio" name="pay" checked={payment === p.id} onChange={() => setPayment(p.id)} className="accent-brand-700" />
-                      <span className="text-xl">{p.icon}</span>
+                      <span className="w-5 grid place-items-center text-brand-700">
+                        {p.Icon ? <p.Icon size={18} /> : <Dot className={p.dotClass} size={11} />}
+                      </span>
                       <span className="flex-1"><span className="font-semibold block">{p.label}</span><span className="text-xs text-slate-500">{p.desc}</span></span>
                     </label>
                   ))}
@@ -1113,7 +1124,7 @@ export default function Checkout() {
                       <div className="text-sm font-semibold">Upload payment screenshot *</div>
                       {!proofPreview ? (
                         <label className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand-500 cursor-pointer p-6 text-center transition ${uploading ? 'opacity-60 pointer-events-none' : ''}`}>
-                          <span className="text-3xl">🧾</span>
+                          <ReceiptIcon size={30} strokeWidth={1.5} className="text-slate-400" />
                           <span className="text-sm text-slate-500">{uploading ? 'Uploading…' : 'Tap to choose a screenshot'}</span>
                           <span className="text-xs text-slate-400">PNG or JPG, up to 3 MB</span>
                           <input type="file" accept="image/*" className="hidden" onChange={onProofSelect} disabled={uploading} />
@@ -1123,7 +1134,7 @@ export default function Checkout() {
                           <div className="relative rounded-2xl overflow-hidden border border-slate-200">
                             <img src={proofPreview} alt="Payment screenshot preview" className="w-full max-h-56 object-contain bg-slate-50" />
                             {proofUrl && (
-                              <span className="absolute top-2 right-2 badge bg-green-100 text-green-700">✓ Uploaded</span>
+                              <span className="absolute top-2 right-2 badge bg-green-100 text-green-700 inline-flex items-center gap-1"><CheckIcon size={12} /> Uploaded</span>
                             )}
                             {uploading && (
                               <span className="absolute inset-0 grid place-items-center bg-white/60 text-sm font-medium">Uploading…</span>
@@ -1176,13 +1187,13 @@ export default function Checkout() {
                   {!otpVerified && !otpSent && (!depositRequired || proofUrl) && (
                     <div className="flex gap-2 mb-4">
                       {[
-                        { id: 'sms', label: '📱 Text me (SMS)', hint: form.phone },
-                        { id: 'email', label: '📧 Email me', hint: form.email || 'Enter your email above' },
+                        { id: 'sms', label: 'Text me (SMS)', Icon: SmsIcon, hint: form.phone },
+                        { id: 'email', label: 'Email me', Icon: MailIcon, hint: form.email || 'Enter your email above' },
                       ].map((c) => (
                         <label key={c.id} className={`flex-1 min-w-0 flex flex-col gap-0.5 rounded-xl border-2 px-3 py-2.5 cursor-pointer transition ${otpChannel === c.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
                           <span className="flex items-center gap-2 text-sm font-semibold">
                             <input type="radio" name="otpChannel" checked={otpChannel === c.id} onChange={() => setOtpChannel(c.id)} className="accent-brand-700" />
-                            {c.label}
+                            <c.Icon size={14} /> {c.label}
                           </span>
                           <span className="text-xs text-slate-500 pl-6 truncate">{c.hint}</span>
                         </label>
@@ -1209,7 +1220,7 @@ export default function Checkout() {
                           </p>
                           {devCode && (
                             <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 text-xs">
-                              🔧 Dev/mock mode — your code is <b>{devCode}</b>.
+                              <DevModeIcon size={13} /> Dev/mock mode — your code is <b>{devCode}</b>.
                             </div>
                           )}
                           <input
@@ -1227,7 +1238,7 @@ export default function Checkout() {
                     </>
                   ) : (
                     <div className="rounded-xl bg-green-50 border border-green-200 text-green-700 px-4 py-3 flex items-center gap-2">
-                      <span className="text-xl">✅</span> Phone verified — place your order below.
+                      <SuccessIcon size={18} /> Phone verified — place your order below.
                     </div>
                   )}
                 </div>
@@ -1264,7 +1275,7 @@ export default function Checkout() {
           <h2 className="font-bold mb-3">Order Total</h2>
           {liveFreeDelivery && (
             <div className="mb-3 flex items-center gap-1.5 rounded-lg bg-green-50 border border-green-200 px-2.5 py-1.5 text-xs font-semibold text-green-700">
-              🎉 FREE delivery unlocked!
+              <CelebrateIcon size={14} /> FREE delivery unlocked!
             </div>
           )}
           <div className="space-y-1.5 text-sm">
@@ -1345,11 +1356,11 @@ export default function Checkout() {
             // The ONLY place this is now said. It sits against the estimate,
             // which is the number it qualifies.
             <p className="mt-3 text-xs text-accent-700 bg-accent-50 border border-accent-200 rounded-lg px-3 py-2">
-              ⚠️ {livePendingItems.map((p) => p.name).join(', ')} {livePendingItems.length > 1 ? 'are' : 'is'} priced once we see
+              <WarningIcon size={13} /> {livePendingItems.map((p) => p.name).join(', ')} {livePendingItems.length > 1 ? 'are' : 'is'} priced once we see
               {livePendingItems.length > 1 ? ' them' : ' it'} — by fabric, size and condition. You pay that part in cash at delivery.
             </p>
           ) : !liveFreeDelivery && (
-            <p className="mt-3 text-xs text-slate-400">🚚 Orders above {npr(FREE_DELIVERY_MIN)} ship free!</p>
+            <p className="mt-3 text-xs text-slate-400"><DeliveryIcon size={13} className="mr-1" />Orders above {npr(FREE_DELIVERY_MIN)} ship free!</p>
           )}
         </div>
       </div>

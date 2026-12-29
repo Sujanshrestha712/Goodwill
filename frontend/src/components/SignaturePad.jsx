@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { CheckIcon } from './Icons.jsx';
 
 // Plain canvas + Pointer Events (covers mouse, touch and stylus uniformly,
 // no extra dependency needed) — draws in a fixed internal resolution and
@@ -71,7 +72,7 @@ export default function SignaturePad({ onChange, className = '' }) {
         onPointerLeave={end}
       />
       <div className="flex items-center justify-between mt-1.5">
-        <span className="text-xs text-slate-400">{hasSignature ? '✓ Signed' : 'Customer signs above'}</span>
+        <span className="text-xs text-slate-400">{hasSignature ? <span className="inline-flex items-center gap-1 text-green-600"><CheckIcon size={12} /> Signed</span> : 'Customer signs above'}</span>
         <button type="button" onClick={clear} className="text-xs text-slate-400 hover:text-red-500">Clear</button>
       </div>
     </div>

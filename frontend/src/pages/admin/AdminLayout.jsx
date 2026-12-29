@@ -1,15 +1,19 @@
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import {
+  DashboardIcon, PackageIcon, ErrorIcon, MapIcon,
+  DryCleanIcon, CustomersIcon, InboxIcon, PaymentIcon,
+} from '../../components/Icons.jsx';
 
 const nav = [
-  { to: '/admin', label: 'Dashboard', icon: '📊', end: true },
-  { to: '/admin/orders', label: 'Orders', icon: '📦' },
-  { to: '/admin/cancelled', label: 'Cancelled Orders', icon: '❌' },
-  { to: '/admin/map', label: 'Route Map', icon: '🗺️' },
-  { to: '/admin/items', label: 'Catalog', icon: '🧺' },
-  { to: '/admin/customers', label: 'Customers', icon: '👥' },
-  { to: '/admin/inquiries', label: 'Inquiries', icon: '📨' },
-  { to: '/admin/payment-qr', label: 'Payment Methods', icon: '💳' },
+  { to: '/admin', label: 'Dashboard', Icon: DashboardIcon, end: true },
+  { to: '/admin/orders', label: 'Orders', Icon: PackageIcon },
+  { to: '/admin/cancelled', label: 'Cancelled Orders', Icon: ErrorIcon },
+  { to: '/admin/map', label: 'Route Map', Icon: MapIcon },
+  { to: '/admin/items', label: 'Catalog', Icon: DryCleanIcon },
+  { to: '/admin/customers', label: 'Customers', Icon: CustomersIcon },
+  { to: '/admin/inquiries', label: 'Inquiries', Icon: InboxIcon },
+  { to: '/admin/payment-qr', label: 'Payment Methods', Icon: PaymentIcon },
 ];
 
 export default function AdminLayout() {
@@ -54,7 +58,7 @@ export default function AdminLayout() {
               }`
             }
           >
-            <span>{n.icon}</span> {n.label}
+            <n.Icon size={17} /> {n.label}
           </NavLink>
         ))}
       </nav>

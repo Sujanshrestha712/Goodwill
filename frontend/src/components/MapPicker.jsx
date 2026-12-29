@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { LocationIcon, CheckIcon, WarningIcon } from './Icons.jsx';
 
 // Fix default marker icons (Leaflet references local asset paths that Vite doesn't bundle).
 const icon = new L.Icon({
@@ -140,7 +141,7 @@ export default function MapPicker({ label, value, onChange, color = 'brand' }) {
           onClick={useMyLocation}
           className="absolute right-1.5 top-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200"
         >
-          {locating ? '…' : '📍 My location'}
+          {locating ? '…' : <span className="inline-flex items-center gap-1"><LocationIcon size={13} /> My location</span>}
         </button>
         {searching && (
           <div className="absolute z-[500] mt-1 w-full bg-white rounded-xl shadow-lg border border-slate-100 px-4 py-2.5 text-sm text-slate-400">
@@ -189,16 +190,16 @@ export default function MapPicker({ label, value, onChange, color = 'brand' }) {
           have filled in the rest of a long page. */}
       {marker ? (
         <p className="mt-1.5 text-xs text-green-700">
-          ✓ Pin set at {marker.lat.toFixed(5)}, {marker.lng.toFixed(5)} — tap the map to move it.
+          <CheckIcon size={13} className="text-green-600" /> Pin set at {marker.lat.toFixed(5)}, {marker.lng.toFixed(5)} — tap the map to move it.
         </p>
       ) : query.trim() ? (
         <p className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-          ⚠️ No pin dropped yet. Choose one of the suggestions above, tap “📍 My location”,
+          <WarningIcon size={13} /> No pin dropped yet. Choose one of the suggestions above, tap “My location”,
           or tap the map — we need the exact spot, not just the typed address.
         </p>
       ) : (
         <p className="mt-1.5 text-xs text-slate-400">
-          Search above, tap “📍 My location”, or tap the map to drop a pin.
+          Search above, tap “My location”, or tap the map to drop a pin.
         </p>
       )}
     </div>

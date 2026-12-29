@@ -4,6 +4,10 @@ import { motion } from 'framer-motion';
 import api, { npr, shortAddress } from '../api.js';
 import StatusBadge, { PaymentBadge } from '../components/StatusBadge.jsx';
 import CancelOrderControl from '../components/CancelOrderControl.jsx';
+import {
+  PendingIcon, CheckIcon, WarningIcon, LocationIcon, DeliveryIcon,
+  DateIcon, NotesIcon, PhotoIcon, SignatureIcon,
+} from '../components/Icons.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 const FLOW = ['Received', 'Picked Up', 'In Progress', 'Ready', 'Out for Delivery', 'Delivered'];
@@ -64,7 +68,7 @@ export default function Track() {
 
             {order.status === 'Received' && (
               <p className="mt-3 text-sm text-accent-600 bg-accent-50 rounded-lg px-3 py-2">
-                ⏳ Pickup in progress — our delivery partner will collect your items soon.
+                <PendingIcon size={14} /> Pickup in progress — our delivery partner will collect your items soon.
               </p>
             )}
 
@@ -79,7 +83,7 @@ export default function Track() {
                       <div className={`w-8 h-8 rounded-full grid place-items-center text-xs font-bold border-2 transition-colors ${
                         i <= currentIdx ? 'bg-brand-700 border-brand-700 text-white shadow' : 'bg-white border-slate-300 text-slate-400'
                       }`}>
-                        {i <= currentIdx ? '✓' : i + 1}
+                        {i <= currentIdx ? <CheckIcon size={14} strokeWidth={3} /> : i + 1}
                       </div>
                       <span className={`mt-2 text-[10px] sm:text-xs text-center font-medium ${i <= currentIdx ? 'text-brand-700' : 'text-slate-400'}`}>{s}</span>
                     </div>
@@ -124,20 +128,20 @@ export default function Track() {
             </div>
             {order.totals.hasPending && (
               <p className="mt-2 text-xs text-accent-600 bg-accent-50 rounded-lg px-3 py-2">
-                ⚠️ {order.items.filter((i) => i.priceType === 'range' && i.finalPriceNPR == null).map((i) => i.name).join(', ')} price to be declared. We'll update you with the actual price once your order is picked up, and your final bill will follow automatically.
+                <WarningIcon size={13} /> {order.items.filter((i) => i.priceType === 'range' && i.finalPriceNPR == null).map((i) => i.name).join(', ')} price to be declared. We'll update you with the actual price once your order is picked up, and your final bill will follow automatically.
               </p>
             )}
             <div className="mt-4 text-sm text-slate-600 space-y-1">
-              <div>📍 <b>Pickup:</b> {shortAddress(order.addresses.pickup.text)}</div>
-              <div>🚚 <b>Delivery:</b> {shortAddress(order.addresses.delivery.text)}</div>
-              <div>🗓️ <b>Requested delivery date:</b> {order.deliveryDate}</div>
-              {order.notes && <div>📝 <b>Notes:</b> {order.notes}</div>}
+              <div><LocationIcon size={13} className="mr-1" /><b>Pickup:</b> {shortAddress(order.addresses.pickup.text)}</div>
+              <div><DeliveryIcon size={13} className="mr-1" /><b>Delivery:</b> {shortAddress(order.addresses.delivery.text)}</div>
+              <div><DateIcon size={13} className="mr-1" /><b>Requested delivery date:</b> {order.deliveryDate}</div>
+              {order.notes && <div><NotesIcon size={13} className="mr-1" /><b>Notes:</b> {order.notes}</div>}
             </div>
 
             {/* Optional — only appears if our delivery partner attached one. */}
             {order.photos?.length > 0 && (
               <div className="mt-4 pt-4 border-t">
-                <div className="text-sm text-slate-600 mb-2">📸 Our delivery partner attached a photo note for this order.</div>
+                <div className="text-sm text-slate-600 mb-2"><PhotoIcon size={14} className="mr-1" /> Our delivery partner attached a photo note for this order.</div>
                 <div className="flex flex-wrap gap-2">
                   {order.photos.map((p, i) => (
                     <a key={i} href={p.url} target="_blank" rel="noreferrer">
@@ -150,7 +154,7 @@ export default function Track() {
 
             {order.signature && (
               <div className="mt-4 pt-4 border-t">
-                <div className="text-sm text-slate-600 mb-2">✍️ Signed for at delivery</div>
+                <div className="text-sm text-slate-600 mb-2"><SignatureIcon size={14} className="mr-1" /> Signed for at delivery</div>
                 <a href={order.signature.url} target="_blank" rel="noreferrer">
                   <img src={order.signature.url} alt="Your signature at delivery" className="h-16 bg-white rounded-lg border border-slate-200" />
                 </a>

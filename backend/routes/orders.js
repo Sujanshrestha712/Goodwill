@@ -561,6 +561,62 @@ router.get('/track/:id', (req, res) => {
   res.json(order);
 });
 
+// POST /api/orders/mine  { phone } -> the order IDs belonging to a phone
+// number, for a customer who has lost their device history (new phone,
+// cleared browser) and is not a member.
+//
+// SECURITY. A phone number is not a secret: people hand it to shops, print it
+// on forms, and it is guessable digit by digit. Order IDs ARE secrets — the
+// comment on generateOrderCode() above says so, because /track/:id hands over
+// a customer's name, address and payment state to whoever holds one. So this
+// endpoint, which converts the non-secret into the secrets, is gated on a
+// live phone OTP: exactly the proof /orders already demands before letting
+// someone book in that number's name. Without that it would be an address-book
+// of every customer, searchable by phone number.
+//
+// It deliberately returns LESS than /track/:id: enough to recognise an order
+// (when, what, how much, where it has got to) and its ID. Full detail still
+// requires the ID, so a recovery session cannot dump more than the customer
+// would see by tracking each order anyway.
+router.post('/mine', (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const phone = capStr(body.phone, 20);
+
+  // Two limits. Per IP, so one attacker cannot walk a range of numbers from
+  // one machine; per phone, so a distributed attempt on ONE number is still
+  // capped. Both are cheap compared with the OTP send that must precede a
+  // successful call, which is itself rate-limited in routes/otp.js.
+  const ipLimit = rateLimit(`mine:ip:${req.ip}`, { max: 20, windowMs: 15 * 60 * 1000 });
+  if (!ipLimit.ok) return res.status(429).json({ error: 'Too many lookups. Please try again in a little while.' });
+  const phoneLimit = rateLimit(`mine:phone:${phone}`, { max: 10, windowMs: 15 * 60 * 1000 });
+  if (!phoneLimit.ok) return res.status(429).json({ error: 'Too many lookups for this number. Try again later.' });
+
+  if (!/^\+977\d{10}$/.test(phone))
+    return res.status(400).json({ error: 'Enter a valid Nepal phone (+977 followed by 10 digits).' });
+
+  // The same check /orders makes: verified, and the 5-minute window still
+  // open. `verified` is keyed per phone globally, so the window is what stops
+  // one verification being reused indefinitely.
+  const otp = db.find('otps', (o) => o.phone === phone);
+  if (!otp?.verified || Date.now() > otp.expiresAt)
+    return res.status(403).json({
+      code: 'otp_required',
+      error: 'Phone not verified. Complete OTP verification first.',
+    });
+
+  const orders = db.orders.getByPhone(phone).slice(0, 50).map((o) => ({
+    id: o.id,
+    billNo: o.billNo,
+    createdAt: o.createdAt,
+    status: o.status,
+    deliveryDate: o.deliveryDate,
+    itemNames: o.items.map((i) => (i.qty > 1 ? `${i.name} \u00d7 ${i.qty}` : i.name)),
+    grandTotal: o.totals.grandTotal,
+    hasPending: o.totals.hasPending === true,
+  }));
+  res.json({ orders });
+});
+
 // PATCH /api/orders/:id/cancel  { reason? } -> customer self-cancel.
 // Public, gated by the Order ID alone — the same trust model /track/:id
 // already uses (the ID is the one thing that protects an order, see

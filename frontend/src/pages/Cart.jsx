@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext.jsx';
+import { CartIcon, QuickServiceIcon, WarningIcon, CelebrateIcon, DeliveryIcon } from '../components/Icons.jsx';
 import { npr } from '../api.js';
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import QtyStepper from '../components/QtyStepper.jsx';
 
-export default function Cart() {
-  useDocumentTitle('Your Cart');
+// The CART half of the "Your Orders" page (see YourOrders.jsx) — what you have
+// not ordered yet, next to a Bookings tab holding what you have. This renders
+// the panel only; the heading, tabs and document title belong to the shell.
+export default function CartPanel() {
   const { items, setQty, remove, subtotal, freeDelivery, grandTotal, count, FREE_DELIVERY_MIN, cartType, hasPending } = useCart();
   const navigate = useNavigate();
   // Defensive only — normal add-to-cart already refuses to mix these, this
@@ -15,35 +17,27 @@ export default function Cart() {
 
   if (count === 0) {
     return (
-      <div className="section pt-16 pb-24 text-center">
-        <div className="text-7xl animate-float">🛒</div>
-        <h1 className="mt-4 text-2xl font-extrabold">Your cart is <span className="text-gradient">empty</span></h1>
-        <p className="mt-2 text-slate-500">Add some items to get started.</p>
-        <Link to="/services" className="btn-primary mt-6">Browse Services →</Link>
-
-        <div className="mt-10 pt-6 border-t border-slate-100 max-w-xs mx-auto">
-          <p className="text-sm text-slate-500">Already ordered with us?</p>
-          <Link to="/membership/login" className="mt-2 inline-flex items-center gap-1.5 text-brand-700 font-semibold hover:underline">
-            🔑 Login to see your bookings
-          </Link>
-        </div>
+      <div className="card p-10 text-center">
+        <CartIcon size={56} strokeWidth={1.2} className="mx-auto animate-float text-slate-300" />
+        <h2 className="mt-3 text-xl font-extrabold">Your cart is <span className="text-gradient">empty</span></h2>
+        <p className="mt-1 text-slate-500 text-sm">Add some items to get started.</p>
+        <Link to="/services" className="btn-primary mt-5">Browse Services →</Link>
       </div>
     );
   }
 
   return (
-    <div className="section pt-8 pb-12">
-      <div className="flex items-center gap-3 mb-8">
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl md:text-4xl font-extrabold">Your <span className="text-gradient">Cart</span></motion.h1>
-        {!isMixed && cartType === 'quick' && (
-          <span className="badge bg-gradient-to-r from-accent-500 to-accent-600 text-white font-bold">⚡ Quick Service order</span>
-        )}
-      </div>
+    <div>
+      {!isMixed && cartType === 'quick' && (
+        <div className="mb-5">
+          <span className="badge bg-gradient-to-r from-accent-500 to-accent-600 text-white font-bold inline-flex items-center gap-1"><QuickServiceIcon size={12} className="fill-current" /> Quick Service order</span>
+        </div>
+      )}
 
       {isMixed && (
         <div className="mb-6 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
-          ⚠️ This cart has both Quick Service and normal-turnaround items, which can't be ordered together. Remove one
-          group below (⚡ marks Quick Service items) before checking out.
+          <WarningIcon size={14} /> This cart has both Quick Service and normal-turnaround items, which can't be ordered
+          together. Remove one group below (the lightning badge marks Quick Service items) before checking out.
         </div>
       )}
 
@@ -64,7 +58,10 @@ export default function Cart() {
                   <img src={i.image} alt={i.name} className="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0"
                     onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
                   <div className="flex-1">
-                    <div className="font-semibold text-slate-800">{i.quickService && '⚡ '}{i.name}</div>
+                    <div className="font-semibold text-slate-800">
+                      {i.quickService && <QuickServiceIcon size={13} className="mr-1 text-accent-500 fill-current" />}
+                      {i.name}
+                    </div>
                     {i.priceType === 'range' ? (
                       <div className="text-sm text-slate-500">{npr(i.priceMin)}–{npr(i.priceMax)} / {i.unit} <span className="text-xs text-accent-600">· priced at delivery</span></div>
                     ) : (
@@ -95,12 +92,12 @@ export default function Cart() {
           {freeDelivery ? (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
               className="mb-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 px-3 py-2.5 text-sm font-semibold text-green-700">
-              <span className="text-lg">🎉</span> You've unlocked FREE delivery!
+              <CelebrateIcon size={18} /> You've unlocked FREE delivery!
             </motion.div>
           ) : (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
               className="mb-4 flex items-center gap-2 rounded-xl bg-gradient-to-r from-accent-50 to-orange-50 border border-accent-200 px-3 py-2.5 text-sm font-medium text-accent-700">
-              <span className="text-lg">🚚</span> You're {npr(FREE_DELIVERY_MIN - subtotal)} away from FREE delivery — keep shopping!
+              <DeliveryIcon size={18} /> You're {npr(FREE_DELIVERY_MIN - subtotal)} away from FREE delivery — keep shopping!
             </motion.div>
           )}
 
@@ -115,7 +112,7 @@ export default function Cart() {
             </div>
             {hasPending && (
               <p className="text-xs text-accent-600 bg-accent-50 rounded-lg px-3 py-2 mt-1">
-                ⚠️ Some items are priced at delivery based on their condition. The exact total is confirmed then, and that item is paid in cash at delivery.
+                <WarningIcon size={13} /> Some items are priced at delivery based on their condition. The exact total is confirmed then, and that item is paid in cash at delivery.
               </p>
             )}
           </div>

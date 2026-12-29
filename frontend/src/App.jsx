@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Services from './pages/Services.jsx';
-import Cart from './pages/Cart.jsx';
+import YourOrders from './pages/YourOrders.jsx';
 import Checkout from './pages/Checkout.jsx';
 import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
@@ -37,11 +37,13 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/services" element={<Services />} />
-        <Route path="/cart" element={<Cart />} />
+        {/* One page, two tabs — both paths resolve to it (see YourOrders.jsx). */}
+        <Route path="/cart" element={<YourOrders />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/track" element={<Track />} />
+        <Route path="/my-bookings" element={<YourOrders />} />
         <Route path="/invoice/:id" element={<Invoice />} />
         <Route path="*" element={<NotFound />} />
       </Route>

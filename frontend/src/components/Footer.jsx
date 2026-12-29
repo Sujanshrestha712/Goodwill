@@ -47,10 +47,13 @@ export default function Footer() {
             <span className="badge bg-blue-500/20 text-blue-300">Bank Transfer</span>
             <span className="badge bg-accent-500/25 text-accent-200">Cash on Delivery</span>
           </div>
+          {/* Staff reach their own tools by typing /admin or /delivery.
+              Advertising those doors to every customer only tells strangers
+              where the locks are, and the pages are no use to them. The
+              member link stays: that one IS for customers. */}
           <div className="mt-6 flex flex-col gap-1.5">
+            <Link to="/my-bookings" className="text-xs text-brand-300/70 hover:text-white transition">My Bookings →</Link>
             <Link to="/membership/login" className="text-xs text-brand-300/70 hover:text-white transition">Member Login →</Link>
-            <Link to="/admin/login" className="text-xs text-brand-300/70 hover:text-white transition">Staff / Admin Login →</Link>
-            <Link to="/delivery/login" className="text-xs text-brand-300/70 hover:text-white transition">Delivery Login →</Link>
           </div>
         </div>
       </div>

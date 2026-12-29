@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import api, { npr } from '../../api.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { PackageIcon, PendingIcon, CashIcon, CustomersIcon } from '../../components/Icons.jsx';
 
 const cards = [
-  { key: 'totalOrders', label: 'Total Orders', icon: '📦', color: 'from-brand-600 to-brand-900' },
-  { key: 'pendingOrders', label: 'Pending Orders', icon: '⏳', color: 'from-amber-400 to-amber-600' },
-  { key: 'revenueNPR', label: 'Revenue (NPR)', icon: '💰', color: 'from-green-400 to-green-600', money: true },
-  { key: 'totalCustomers', label: 'Customers', icon: '👥', color: 'from-purple-400 to-purple-600' },
+  { key: 'totalOrders', label: 'Total Orders', Icon: PackageIcon, color: 'from-brand-600 to-brand-900' },
+  { key: 'pendingOrders', label: 'Pending Orders', Icon: PendingIcon, color: 'from-amber-400 to-amber-600' },
+  { key: 'revenueNPR', label: 'Revenue (NPR)', Icon: CashIcon, color: 'from-green-400 to-green-600', money: true },
+  { key: 'totalCustomers', label: 'Customers', Icon: CustomersIcon, color: 'from-purple-400 to-purple-600' },
 ];
 
 export default function Dashboard() {
@@ -34,7 +35,7 @@ export default function Dashboard() {
         {cards.map((c, i) => (
           <motion.div key={c.key} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
             className={`rounded-2xl p-5 text-white bg-gradient-to-br ${c.color} shadow-soft transition-transform hover:-translate-y-1`}>
-            <div className="text-3xl drop-shadow-sm">{c.icon}</div>
+            <div className="drop-shadow-sm"><c.Icon size={28} strokeWidth={1.6} /></div>
             <div className="mt-3 text-3xl font-extrabold">{c.money ? npr(stats[c.key]) : stats[c.key]}</div>
             <div className="text-white/80 text-sm">{c.label}</div>
           </motion.div>

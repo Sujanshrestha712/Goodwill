@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { CelebrateIcon, MemberIcon, SmsIcon, MailIcon, DevModeIcon, SuccessIcon } from '../../components/Icons.jsx';
 import api from '../../api.js';
 import PhoneInput from '../../components/PhoneInput.jsx';
 import PasswordInput from '../../components/PasswordInput.jsx';
@@ -85,7 +86,7 @@ export default function MembershipSignup() {
         <div className="blob w-96 h-96 bg-accent-500/40 top-[-5rem] left-[-4rem]" />
         <div className="blob w-96 h-96 bg-brand-400/40 bottom-[-6rem] right-[-4rem] [animation-delay:-6s]" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="relative card p-8 w-full max-w-md text-center">
-          <div className="text-6xl animate-float">🎉</div>
+          <CelebrateIcon size={60} strokeWidth={1.3} className="mx-auto animate-float text-accent-500" />
           <h1 className="mt-3 text-2xl font-extrabold text-brand-800">Welcome to the family!</h1>
           <p className="mt-2 text-slate-600">You're officially a Goodwill member.</p>
           <div className="mt-5 rounded-2xl bg-gradient-to-br from-brand-50 to-accent-50 border border-brand-100 p-5">
@@ -105,7 +106,7 @@ export default function MembershipSignup() {
       <div className="blob w-96 h-96 bg-brand-400/30 bottom-[-6rem] left-[-4rem] [animation-delay:-6s]" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative card p-8 w-full max-w-lg mx-auto">
         <div className="flex items-center gap-2 font-display font-extrabold text-xl mb-1">
-          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow">🎖️</span>
+          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow"><MemberIcon size={20} /></span>
           Become a Member
         </div>
         <p className="text-sm text-slate-500 mb-1">Earn Goodwill Points on every order and redeem them for discounts.</p>
@@ -127,12 +128,12 @@ export default function MembershipSignup() {
               <label className="label">How should we send your verification code?</label>
               <div className="flex gap-2">
                 {[
-                  { id: 'sms', label: '📱 SMS' },
-                  { id: 'email', label: '📧 Email' },
+                  { id: 'sms', label: 'SMS', Icon: SmsIcon },
+                  { id: 'email', label: 'Email', Icon: MailIcon },
                 ].map((c) => (
                   <label key={c.id} className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold cursor-pointer transition ${otpChannel === c.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
                     <input type="radio" name="otpChannel" checked={otpChannel === c.id} onChange={() => setOtpChannel(c.id)} className="accent-brand-700" />
-                    {c.label}
+                    <c.Icon size={14} /> {c.label}
                   </label>
                 ))}
               </div>
@@ -148,7 +149,7 @@ export default function MembershipSignup() {
               <p className="text-xs text-slate-500">Code sent via {otpChannel === 'email' ? 'email to' : 'SMS to'} <b>{otpChannel === 'email' ? form.email : form.phone}</b>.</p>
               {devCode && (
                 <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 text-xs">
-                  🔧 Dev/mock mode — your code is <b>{devCode}</b>.
+                  <DevModeIcon size={13} /> Dev/mock mode — your code is <b>{devCode}</b>.
                 </div>
               )}
               <div className="flex gap-2">
@@ -158,7 +159,7 @@ export default function MembershipSignup() {
             </div>
           )}
           {otpVerified && (
-            <div className="rounded-lg bg-green-50 border border-green-200 text-green-700 px-3 py-2 text-xs font-medium">✅ Phone verified</div>
+            <div className="rounded-lg bg-green-50 border border-green-200 text-green-700 px-3 py-2 text-xs font-medium inline-flex items-center gap-1.5"><SuccessIcon size={13} /> Phone verified</div>
           )}
 
           <div><label htmlFor="ms-location" className="label">Location *</label><input id="ms-location" className="input" value={form.location} onChange={set('location')} placeholder="e.g. Baneshwor, Kathmandu" /></div>

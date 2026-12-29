@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import api from '../api.js';
 import PhoneInput from '../components/PhoneInput.jsx';
-import { PhoneIcon, MailIcon, LocationIcon, ClockIcon } from '../components/Icons.jsx';
+import { PhoneIcon, MailIcon, LocationIcon, ClockIcon, SuccessIcon } from '../components/Icons.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 const icon = new L.Icon({
@@ -76,7 +76,7 @@ export default function Contact() {
         <form className="card p-6 space-y-4 h-fit" onSubmit={submit}>
           {sent ? (
             <div className="text-center py-10">
-              <div className="text-5xl">✅</div>
+              <SuccessIcon size={48} strokeWidth={1.5} className="mx-auto text-green-500" />
               <h3 className="mt-3 text-xl font-bold text-brand-800">Message sent!</h3>
               <p className="text-slate-600 mt-1">We'll get back to you shortly.</p>
             </div>

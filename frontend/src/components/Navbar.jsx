@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext.jsx';
+import { CartIcon, MemberIcon } from './Icons.jsx';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -66,13 +67,13 @@ export default function Navbar() {
             className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-medium text-brand-700 hover:bg-brand-50 transition"
             title="Membership"
           >
-            🎖️ Member
+            <MemberIcon size={15} /> Member
           </Link>
-          <Link to="/cart" className="relative p-2 rounded-lg hover:bg-slate-100 transition" aria-label="Cart">
-            <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700">
-              <path d="M3 3h2l2.4 12.3a2 2 0 002 1.7h9.7a2 2 0 002-1.6L23 6H6" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="9" cy="21" r="1.5" /><circle cx="20" cy="21" r="1.5" />
-            </svg>
+          {/* The one door to Your Orders — cart and booking history both live
+              behind it now, so this is no longer only a cart. The badge still
+              counts cart items, which is what a shopper is watching. */}
+          <Link to="/cart" className="relative p-2 rounded-lg hover:bg-slate-100 transition" aria-label="Your orders">
+            <CartIcon size={24} strokeWidth={2} className="text-slate-700" />
             <AnimatePresence>
               {count > 0 && (
                 <motion.span
@@ -118,7 +119,7 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 className="px-3 py-3 rounded-lg text-sm font-medium text-slate-700"
               >
-                🎖️ Membership
+                <MemberIcon size={15} className="mr-1" /> Membership
               </Link>
               <Link to="/services" onClick={() => setOpen(false)} className="btn-primary mt-2 mb-1 text-sm">Book Now →</Link>
             </div>

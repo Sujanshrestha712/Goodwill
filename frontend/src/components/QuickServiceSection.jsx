@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { npr } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
+import { QuickServiceIcon, CheckIcon } from './Icons.jsx';
 
 function QuickItemCard({ item }) {
   const { addOrPromptSwitch } = useCart();
@@ -25,7 +26,7 @@ function QuickItemCard({ item }) {
       className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-brand-900 via-brand-950 to-black border border-accent-500/40 shadow-glow"
     >
       <span className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full bg-accent-500 text-white text-[10px] font-extrabold px-2 py-1 animate-pulse-ring">
-        <span className="inline-block animate-bolt-shake">⚡</span> 24H
+        <QuickServiceIcon size={11} className="animate-bolt-shake fill-current" /> 24H
       </span>
       <div className="relative h-28 overflow-hidden">
         <img
@@ -47,7 +48,7 @@ function QuickItemCard({ item }) {
               added ? 'bg-green-500 text-white' : 'bg-accent-500 hover:bg-accent-400 text-white'
             }`}
           >
-            {added ? '✓ Added' : '+ Add'}
+            {added ? <span className="inline-flex items-center gap-1"><CheckIcon size={12} /> Added</span> : '+ Add'}
           </button>
         </div>
       </div>
@@ -77,7 +78,7 @@ export default function QuickServiceSection({ items }) {
 
       <div className="relative">
         <div className="flex items-center gap-3 mb-2">
-          <span className="text-4xl sm:text-5xl animate-bolt-shake">⚡</span>
+          <QuickServiceIcon size={44} strokeWidth={1.5} className="animate-bolt-shake text-accent-400" />
           <div>
             <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight">Quick Service</h2>
             <p className="text-accent-300 text-xs sm:text-sm font-bold uppercase tracking-widest animate-flash">24-Hour Turnaround</p>
@@ -95,7 +96,7 @@ export default function QuickServiceSection({ items }) {
         </div>
 
         <p className="mt-6 text-xs text-brand-300/80">
-          ⚡ Quick Service (24-hour turnaround) is available only for the items shown above. Everything else in our catalog
+          <QuickServiceIcon size={12} /> Quick Service (24-hour turnaround) is available only for the items shown above. Everything else in our catalog
           follows our normal turnaround time.
         </p>
       </div>

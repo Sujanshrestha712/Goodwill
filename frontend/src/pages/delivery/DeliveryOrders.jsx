@@ -3,7 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api, { npr, dueBadge } from '../../api.js';
 import { fileToCompressedDataUrl } from '../../utils/image.js';
-import StatusBadge from '../../components/StatusBadge.jsx';
+import StatusBadge, { DueBadge } from '../../components/StatusBadge.jsx';
+import {
+  PickupIcon, InProgressIcon, DeliveryIcon, SuccessIcon, ErrorIcon, PackageIcon,
+  CashIcon, WarningIcon, LocationIcon, QuickServiceIcon, DateIcon, PhotoIcon,
+  SignatureIcon, CelebrateIcon, MapIcon,
+} from '../../components/Icons.jsx';
 import SignaturePad from '../../components/SignaturePad.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 
@@ -17,11 +22,11 @@ const mapsUrl = (loc) =>
 // Cancelled gets its own tab (not lumped into any other group) so a
 // cancelled order can never be confused with one that's still active.
 const GROUPS = [
-  { id: 'pickup', label: '📥 To Pick Up', statuses: ['Received'] },
-  { id: 'progress', label: '🧺 In Progress', statuses: ['Picked Up', 'In Progress'] },
-  { id: 'deliver', label: '🚚 To Be Delivered', statuses: ['Ready', 'Out for Delivery'] },
-  { id: 'delivered', label: '✅ Delivered', statuses: ['Delivered'] },
-  { id: 'cancelled', label: '❌ Cancelled', statuses: ['Cancelled'] },
+  { id: 'pickup', label: 'To Pick Up', Icon: PickupIcon, statuses: ['Received'] },
+  { id: 'progress', label: 'In Progress', Icon: InProgressIcon, statuses: ['Picked Up', 'In Progress'] },
+  { id: 'deliver', label: 'To Be Delivered', Icon: DeliveryIcon, statuses: ['Ready', 'Out for Delivery'] },
+  { id: 'delivered', label: 'Delivered', Icon: SuccessIcon, statuses: ['Delivered'] },
+  { id: 'cancelled', label: 'Cancelled', Icon: ErrorIcon, statuses: ['Cancelled'] },
 ];
 const groupOf = (status) => GROUPS.find((g) => g.statuses.includes(status))?.id || 'progress';
 
@@ -75,9 +80,9 @@ function clusterByRoute(list, which) {
 
 // Which action the delivery person can take next, given the order status.
 function nextAction(status) {
-  if (status === 'Received') return { to: 'Picked Up', label: '✅ Mark Picked Up', cls: 'btn-blue' };
-  if (status === 'Ready') return { to: 'Out for Delivery', label: '🚚 Out for Delivery', cls: 'btn-primary' };
-  if (status === 'Out for Delivery') return { to: 'Delivered', label: '📦 Mark Delivered', cls: 'btn-primary' };
+  if (status === 'Received') return { to: 'Picked Up', label: 'Mark Picked Up', Icon: SuccessIcon, cls: 'btn-blue' };
+  if (status === 'Ready') return { to: 'Out for Delivery', label: 'Out for Delivery', Icon: DeliveryIcon, cls: 'btn-primary' };
+  if (status === 'Out for Delivery') return { to: 'Delivered', label: 'Mark Delivered', Icon: PackageIcon, cls: 'btn-primary' };
   return null; // Picked Up / In Progress -> waiting on the facility
 }
 
@@ -97,20 +102,20 @@ function paymentNote(o) {
   const due = o.totals.amountDueAtDelivery ?? o.totals.grandTotal;
   if ((o.totals.amountDueNow ?? 0) <= 0)
     return due > 0
-      ? { text: `💰 Collect ${npr(due)} in cash — no deposit was taken on this order`, cls: 'bg-amber-50 text-amber-800 border border-amber-200' }
-      : { text: `✅ Nothing to collect`, cls: 'bg-green-50 text-green-700 border border-green-200' };
+      ? { Icon: CashIcon, text: `Collect ${npr(due)} in cash — no deposit was taken on this order`, cls: 'bg-amber-50 text-amber-800 border border-amber-200' }
+      : { Icon: SuccessIcon, text: 'Nothing to collect', cls: 'bg-green-50 text-green-700 border border-green-200' };
   if (o.payment.status !== 'paid')
-    return { text: `⚠️ Deposit not yet confirmed (${channel}) — check with the shop before handing over`, cls: 'bg-red-50 text-red-700 border border-red-200' };
+    return { Icon: WarningIcon, text: `Deposit not yet confirmed (${channel}) — check with the shop before handing over`, cls: 'bg-red-50 text-red-700 border border-red-200' };
   if (due <= 0)
-    return { text: `✅ Fully paid (${o.payment.depositPercent ?? 100}% via ${channel}) — nothing to collect`, cls: 'bg-green-50 text-green-700 border border-green-200' };
-  return { text: `💰 Collect ${npr(due)} balance — ${o.payment.depositPercent ?? 0}% deposit already paid via ${channel}`, cls: 'bg-amber-50 text-amber-800 border border-amber-200' };
+    return { Icon: SuccessIcon, text: `Fully paid (${o.payment.depositPercent ?? 100}% via ${channel}) — nothing to collect`, cls: 'bg-green-50 text-green-700 border border-green-200' };
+  return { Icon: CashIcon, text: `Collect ${npr(due)} balance — ${o.payment.depositPercent ?? 0}% deposit already paid via ${channel}`, cls: 'bg-amber-50 text-amber-800 border border-amber-200' };
 }
 
 function NavBtn({ label, loc }) {
   const url = mapsUrl(loc);
   if (!url) return <span className="btn-ghost !py-2 text-sm opacity-50 cursor-not-allowed" title="No map pin set">{label} (no pin)</span>;
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="btn-outline !py-2 text-sm">📍 {label}</a>
+    <a href={url} target="_blank" rel="noreferrer" className="btn-outline !py-2 text-sm inline-flex items-center gap-1.5"><LocationIcon size={14} /> {label}</a>
   );
 }
 
@@ -148,13 +153,13 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono font-extrabold text-brand-800">#{o.id}</span>
             <StatusBadge status={o.status} />
-            {quick && <span className="badge bg-accent-100 text-accent-700 border border-accent-300 font-bold">⚡ Quick</span>}
-            {pickupDue && <span className={`badge ${pickupDue.cls}`}>{pickupDue.text}</span>}
-            {deliveryDue && <span className={`badge ${deliveryDue.cls}`}>{deliveryDue.text}</span>}
+            {quick && <span className="badge bg-accent-100 text-accent-700 border border-accent-300 font-bold inline-flex items-center gap-1"><QuickServiceIcon size={11} className="fill-current" /> Quick</span>}
+            {pickupDue && <DueBadge due={pickupDue} />}
+            {deliveryDue && <DueBadge due={deliveryDue} />}
           </div>
           <div className="text-sm font-bold text-slate-800 truncate">{o.customer.name} · {o.customer.phone}</div>
-          <div className="text-xs text-slate-400 truncate">📍 {o.addresses.delivery.text}</div>
-          {payNote && <div className={`mt-1.5 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${payNote.cls}`}>{payNote.text}</div>}
+          <div className="text-xs text-slate-400 truncate"><LocationIcon size={12} className="mr-1" />{o.addresses.delivery.text}</div>
+          {payNote && <div className={`mt-1.5 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold ${payNote.cls}`}><payNote.Icon size={13} /> {payNote.text}</div>}
         </div>
         <div className="text-right shrink-0">
           <div className="font-bold text-slate-800">{npr(o.totals.grandTotal)}</div>
@@ -180,17 +185,17 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
                   <div>
                     <div className="font-semibold text-slate-600">Pickup</div>
                     <div className="text-slate-600">{o.addresses.pickup.text}</div>
-                    <div className="text-xs text-slate-400">🗓️ {o.pickup.date} {o.pickup.time}</div>
+                    <div className="text-xs text-slate-400"><DateIcon size={12} className="mr-1" />{o.pickup.date} {o.pickup.time}</div>
                   </div>
                   <div>
                     <div className="font-semibold text-slate-600">Delivery</div>
                     <div className="text-slate-600">{o.addresses.delivery.text}</div>
-                    <div className="text-xs text-slate-400">🗓️ Requested: {o.deliveryDate}</div>
+                    <div className="text-xs text-slate-400"><DateIcon size={12} className="mr-1" />Requested: {o.deliveryDate}</div>
                   </div>
                 </div>
               </div>
 
-              {payNote && <div className={`rounded-lg px-3 py-2 text-sm font-semibold ${payNote.cls}`}>{payNote.text}</div>}
+              {payNote && <div className={`rounded-lg px-3 py-2 text-sm font-semibold flex items-center gap-2 ${payNote.cls}`}><payNote.Icon size={15} /> {payNote.text}</div>}
 
               {/* Navigate buttons */}
               <div className="flex flex-wrap gap-2">
@@ -203,7 +208,7 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
                   and customer both see whatever gets attached here. */}
               <div>
                 <div className="text-sm font-semibold text-slate-600 mb-1.5">
-                  📸 Condition Photos <span className="text-xs font-normal text-slate-400">(optional — for damage or anything worth noting)</span>
+                  <PhotoIcon size={14} /> Condition Photos <span className="text-xs font-normal text-slate-400">(optional — for damage or anything worth noting)</span>
                 </div>
                 {o.photos?.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-2">
@@ -215,7 +220,7 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
                   </div>
                 )}
                 <label className={`btn-outline !py-2 text-sm inline-block cursor-pointer ${photoUploading ? 'opacity-60 pointer-events-none' : ''}`}>
-                  {photoUploading ? 'Uploading…' : '📷 Add Photo'}
+                  {photoUploading ? 'Uploading…' : <span className="inline-flex items-center gap-1.5"><PhotoIcon size={14} /> Add Photo</span>}
                   <input type="file" accept="image/*" className="hidden" onChange={handlePhotoSelect} disabled={photoUploading} />
                 </label>
                 {photoError && <div className="text-xs text-red-600 mt-1">{photoError}</div>}
@@ -225,13 +230,13 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
                   delivery); shown read-only afterward. */}
               {action?.to === 'Delivered' && (
                 <div>
-                  <div className="text-sm font-semibold text-slate-600 mb-1.5">✍️ Customer Signature</div>
+                  <div className="text-sm font-semibold text-slate-600 mb-1.5 flex items-center gap-1.5"><SignatureIcon size={14} /> Customer Signature</div>
                   <SignaturePad onChange={setSignatureDataUrl} className="max-w-sm" />
                 </div>
               )}
               {o.signature && (
                 <div>
-                  <div className="text-sm font-semibold text-slate-600 mb-1.5">✍️ Customer Signature</div>
+                  <div className="text-sm font-semibold text-slate-600 mb-1.5 flex items-center gap-1.5"><SignatureIcon size={14} /> Customer Signature</div>
                   <a href={o.signature.url} target="_blank" rel="noreferrer">
                     <img src={o.signature.url} alt="Customer signature" className="h-20 bg-white rounded-lg border border-slate-200" />
                   </a>
@@ -241,22 +246,22 @@ function OrderCard({ o, idx, group, open, onToggle, action, busy, onAct, onUploa
               {/* Action */}
               <div className="pt-1">
                 {action?.to === 'Delivered' ? (
-                  <button onClick={() => onConfirmDelivery(o, signatureDataUrl)} disabled={busy || !signatureDataUrl} className={`${action.cls} w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed`}>
-                    {busy ? 'Updating…' : signatureDataUrl ? action.label : 'Get signature to confirm delivery'}
+                  <button onClick={() => onConfirmDelivery(o, signatureDataUrl)} disabled={busy || !signatureDataUrl} className={`${action.cls} w-full sm:w-auto inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>
+                    {busy ? 'Updating…' : signatureDataUrl ? <><action.Icon size={15} /> {action.label}</> : 'Get signature to confirm delivery'}
                   </button>
                 ) : action ? (
-                  <button onClick={() => onAct(o, action.to)} disabled={busy} className={`${action.cls} w-full sm:w-auto`}>
-                    {busy ? 'Updating…' : action.label}
+                  <button onClick={() => onAct(o, action.to)} disabled={busy} className={`${action.cls} w-full sm:w-auto inline-flex items-center justify-center gap-2`}>
+                    {busy ? 'Updating…' : <><action.Icon size={15} /> {action.label}</>}
                   </button>
                 ) : o.status === 'Delivered' ? (
-                  <div className="text-sm text-green-600 bg-green-50 rounded-lg px-3 py-2">✅ Delivered — all done!</div>
+                  <div className="text-sm text-green-600 bg-green-50 rounded-lg px-3 py-2 flex items-center gap-2"><SuccessIcon size={15} /> Delivered — all done!</div>
                 ) : o.status === 'Cancelled' ? (
                   <div className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
-                    ❌ Cancelled{o.cancelReason ? ` — ${o.cancelReason}` : ''}
+                    <ErrorIcon size={15} className="mr-1.5" />Cancelled{o.cancelReason ? ` — ${o.cancelReason}` : ''}
                   </div>
                 ) : (
                   <div className="text-sm text-slate-500 bg-slate-50 rounded-lg px-3 py-2">
-                    🧺 At facility — waiting for the shop to mark it <b>Ready</b>.
+                    <InProgressIcon size={15} className="mr-1.5" />At facility — waiting for the shop to mark it <b>Ready</b>.
                   </div>
                 )}
               </div>
@@ -370,7 +375,7 @@ export default function DeliveryOrders() {
       <header className="sticky top-0 z-40 bg-gradient-to-r from-brand-800 to-brand-950 text-white">
         <div className="section flex items-center justify-between h-16">
           <div className="flex items-center gap-2 font-display font-extrabold text-lg min-w-0">
-            <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 shadow-glow shrink-0">🚚</span>
+            <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 shadow-glow shrink-0"><DeliveryIcon size={18} /></span>
             <span className="truncate">Goodwill Delivery</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -393,7 +398,7 @@ export default function DeliveryOrders() {
                   : 'bg-white text-slate-600 border border-slate-200 hover:border-brand-400'
               }`}
             >
-              {g.label}
+              <g.Icon size={14} /> {g.label}
               <span className={`grid place-items-center w-5 h-5 rounded-full text-xs ${activeGroup === g.id ? 'bg-white/25' : 'bg-slate-100'}`}>{counts[g.id]}</span>
             </button>
           ))}
@@ -404,13 +409,13 @@ export default function DeliveryOrders() {
         {loading ? (
           <div className="text-center py-16 text-slate-400">Loading queue…</div>
         ) : visible.length === 0 ? (
-          <div className="card p-12 text-center text-slate-400">🎉 Nothing in this group right now.</div>
+          <div className="card p-12 text-center text-slate-400"><CelebrateIcon size={28} strokeWidth={1.4} className="mx-auto mb-2 text-slate-300" />Nothing in this group right now.</div>
         ) : (
           <div className="space-y-6">
             {quickVisible.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-2.5 px-1">
-                  <span className="text-lg animate-bolt-shake">⚡</span>
+                  <QuickServiceIcon size={18} className="animate-bolt-shake text-accent-500 fill-current" />
                   <h2 className="font-display font-extrabold text-accent-700">Quick Service</h2>
                   <span className="text-xs text-slate-400">24-hour turnaround — handle these first</span>
                 </div>
@@ -431,7 +436,7 @@ export default function DeliveryOrders() {
                     {normalRoutes.clusters.map((c) => (
                       <div key={c.key}>
                         <div className="flex items-center gap-2 mb-2 px-1">
-                          <span className="text-sm">🗺️</span>
+                          <MapIcon size={14} />
                           <h3 className="font-semibold text-sm text-brand-700">Same route: {c.label}</h3>
                           <span className="badge bg-brand-50 text-brand-700 border border-brand-200">{c.orders.length} stops</span>
                         </div>

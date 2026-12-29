@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import api, { npr, shortAddress } from '../api.js';
-import { PhoneIcon, MailIcon, LocationIcon } from '../components/Icons.jsx';
+import {
+  PhoneIcon, MailIcon, LocationIcon,
+  CelebrateIcon, HeartIcon, ErrorIcon, MemberIcon, WarningIcon, PrintIcon,
+} from '../components/Icons.jsx';
 import CancelOrderControl from '../components/CancelOrderControl.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
@@ -26,12 +29,13 @@ export default function Invoice() {
       {justPlaced && (
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
           className="no-print mb-6 rounded-2xl bg-green-50 border border-green-200 p-6 text-center">
-          <div className="text-5xl animate-float">🎉</div>
+          <CelebrateIcon size={48} strokeWidth={1.4} className="mx-auto animate-float text-green-600" />
           <h2 className="mt-2 text-xl font-extrabold text-green-800">Order placed successfully!</h2>
           <p className="text-green-700 mt-1">Save your Order ID to track your order: <b>{order.id}</b></p>
-          <p className="mt-2 font-display italic text-sm text-accent-600">Enhancing your style everyday.🧡</p>
+          <p className="mt-2 font-display italic text-sm text-accent-600">Enhancing your style everyday. <HeartIcon size={13} className="fill-current" /></p>
           <div className="mt-4 flex gap-2 justify-center">
             <Link to={`/track?order=${order.id}`} className="btn-blue !py-2 text-sm">Track Order</Link>
+            <Link to="/my-bookings" className="btn-ghost !py-2 text-sm">My Bookings</Link>
           </div>
         </motion.div>
       )}
@@ -41,7 +45,7 @@ export default function Invoice() {
 
         {order.status === 'Cancelled' && (
           <div className="mb-6 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-center font-semibold">
-            ❌ This order was cancelled.{order.cancelReason && <span className="block mt-1 text-sm font-normal">Reason: {order.cancelReason}</span>}
+            <ErrorIcon size={16} className="mr-1" /> This order was cancelled.{order.cancelReason && <span className="block mt-1 text-sm font-normal">Reason: {order.cancelReason}</span>}
           </div>
         )}
         {/* Header */}
@@ -131,13 +135,13 @@ export default function Invoice() {
           ) : null}
           {order.membershipId && (
             <div className="flex justify-between text-xs text-brand-600 pt-1">
-              <span>🎖️ {order.membershipId}</span><span>+{order.pointsEarned} Goodwill Points earned</span>
+              <span><MemberIcon size={12} className="mr-1" />{order.membershipId}</span><span>+{order.pointsEarned} Goodwill Points earned</span>
             </div>
           )}
         </div>
         {order.totals.hasPending && (
           <div className="mt-3 rounded-lg bg-accent-50 border border-accent-200 text-accent-700 px-3 py-2.5 text-xs">
-            ⚠️ {order.items.filter((i) => i.priceType === 'range' && i.finalPriceNPR == null).map((i) => i.name).join(', ')} price to be declared. We'll update you with the actual price once your order is picked up, and your final bill will follow automatically.
+            <WarningIcon size={13} /> {order.items.filter((i) => i.priceType === 'range' && i.finalPriceNPR == null).map((i) => i.name).join(', ')} price to be declared. We'll update you with the actual price once your order is picked up, and your final bill will follow automatically.
           </div>
         )}
 
@@ -154,7 +158,7 @@ export default function Invoice() {
       </div>
 
       <div className="no-print mt-6 flex gap-3 justify-center flex-wrap items-center">
-        <button onClick={() => window.print()} className="btn-primary">🖨️ Print / Download Bill</button>
+        <button onClick={() => window.print()} className="btn-primary inline-flex items-center gap-2"><PrintIcon size={16} /> Print / Download Bill</button>
         <Link to="/services" className="btn-outline">Place Another Order</Link>
         <CancelOrderControl order={order} setOrder={setOrder} className="no-print" />
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { npr } from '../../api.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import { QuickServiceIcon } from '../../components/Icons.jsx';
 
 const blank = { name: '', category: '', priceType: 'fixed', priceNPR: '', priceMin: '', priceMax: '', unit: 'piece', image: '', active: true, quickService: false };
 
@@ -109,7 +110,7 @@ export default function AdminItems() {
           </label>
           <label className="flex items-center gap-2 mt-2 text-sm">
             <input type="checkbox" checked={form.quickService === true} onChange={(e) => setForm((f) => ({ ...f, quickService: e.target.checked }))} className="accent-accent-500" />
-            ⚡ Quick Service eligible (24hr turnaround)
+            <QuickServiceIcon size={14} className="text-accent-500 fill-current" /> Quick Service eligible (24hr turnaround)
           </label>
           <div className="flex gap-2 mt-4">
             <button onClick={save} className="btn-primary">Save</button>
@@ -129,7 +130,7 @@ export default function AdminItems() {
                 <td className="p-3 flex items-center gap-3">
                   <img src={i.image} alt="" className="w-10 h-10 rounded-lg object-cover bg-slate-100" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                   <span className="font-medium">{i.name}</span>
-                  {i.quickService && <span title="Quick Service eligible">⚡</span>}
+                  {i.quickService && <QuickServiceIcon size={14} className="text-accent-500 fill-current" aria-hidden={undefined} aria-label="Quick Service eligible" />}
                 </td>
                 <td className="p-3">{i.category}</td>
                 <td className="p-3 font-semibold">

@@ -1,8 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import api, { npr, dueBadge } from '../../api.js';
-import StatusBadge, { PaymentBadge } from '../../components/StatusBadge.jsx';
+import StatusBadge, { PaymentBadge, DueBadge } from '../../components/StatusBadge.jsx';
 import NepaliDateInput from '../../components/NepaliDateInput.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
+import {
+  CloseIcon, MemberIcon, DateIcon, MailIcon, NotesIcon,
+  PhotoIcon, SignatureIcon, CheckIcon,
+} from '../../components/Icons.jsx';
 
 const STATUSES = ['Received', 'Picked Up', 'In Progress', 'Ready', 'Out for Delivery', 'Delivered', 'Cancelled'];
 const WORKFLOW = ['Received', 'Picked Up', 'In Progress', 'Ready', 'Out for Delivery', 'Delivered'];
@@ -134,7 +138,7 @@ export default function AdminOrders() {
       {statusError && (
         <div className="card p-3 mb-4 border-red-200 bg-red-50 text-red-700 text-sm flex items-center justify-between gap-3">
           <span>{statusError}</span>
-          <button onClick={() => setStatusError('')} className="text-red-400 hover:text-red-600" aria-label="Dismiss">✕</button>
+          <button onClick={() => setStatusError('')} className="text-red-400 hover:text-red-600" aria-label="Dismiss"><CloseIcon size={16} /></button>
         </div>
       )}
 
@@ -184,7 +188,7 @@ export default function AdminOrders() {
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       <div className="text-xs text-slate-600">{o.deliveryDate}</div>
-                      {urgency && <span className={`mt-1 inline-block badge ${urgency.cls}`}>{urgency.text}</span>}
+                      {urgency && <DueBadge due={urgency} className="mt-1" />}
                     </td>
                     <td className="p-3"><StatusBadge status={o.status} /></td>
                     <td className="p-3" onClick={(e) => e.stopPropagation()}>
@@ -220,22 +224,22 @@ export default function AdminOrders() {
                               </div>
                             ) : null}
                             {o.membershipId && (
-                              <div className="mt-1 text-brand-600">🎖️ {o.membershipId} · +{o.pointsEarned} pts</div>
+                              <div className="mt-1 text-brand-600"><MemberIcon size={12} className="mr-1" />{o.membershipId} · +{o.pointsEarned} pts</div>
                             )}
                           </div>
                           <div>
                             <div className="font-semibold text-slate-600 mb-1">Pickup</div>
                             <div>{o.addresses.pickup.text}</div>
                             {o.addresses.pickup.lat && <div className="text-slate-400">{o.addresses.pickup.lat.toFixed(4)}, {o.addresses.pickup.lng.toFixed(4)}</div>}
-                            <div className="mt-1">📅 {o.pickup.date} {o.pickup.time}</div>
+                            <div className="mt-1"><DateIcon size={12} className="mr-1" />{o.pickup.date} {o.pickup.time}</div>
                           </div>
                           <div>
                             <div className="font-semibold text-slate-600 mb-1">Delivery</div>
                             <div>{o.addresses.delivery.text}</div>
                             {o.addresses.delivery.lat && <div className="text-slate-400">{o.addresses.delivery.lat.toFixed(4)}, {o.addresses.delivery.lng.toFixed(4)}</div>}
-                            <div className="mt-1">🗓️ Requested: {o.deliveryDate}</div>
-                            {o.customer.email && <div className="mt-1">✉️ {o.customer.email}</div>}
-                            {o.notes && <div className="mt-1 text-slate-600">📝 {o.notes}</div>}
+                            <div className="mt-1"><DateIcon size={12} className="mr-1" />Requested: {o.deliveryDate}</div>
+                            {o.customer.email && <div className="mt-1"><MailIcon size={12} className="mr-1" />{o.customer.email}</div>}
+                            {o.notes && <div className="mt-1 text-slate-600"><NotesIcon size={12} className="mr-1" />{o.notes}</div>}
                           </div>
                         </div>
 
@@ -257,7 +261,7 @@ export default function AdminOrders() {
                             </a>
                             {o.payment.status !== 'paid' && (
                               <div className="mt-2">
-                                <button onClick={() => togglePayment(o)} className="btn-blue !py-1.5 !px-3 text-xs">Mark as paid ✓</button>
+                                <button onClick={() => togglePayment(o)} className="btn-blue !py-1.5 !px-3 text-xs inline-flex items-center gap-1.5">Mark as paid <CheckIcon size={13} /></button>
                               </div>
                             )}
                           </div>
@@ -266,7 +270,7 @@ export default function AdminOrders() {
                         {/* Condition photos delivery staff attached (damage, or anything worth noting). */}
                         {o.photos?.length > 0 && (
                           <div className="mt-4 border-t pt-3">
-                            <div className="font-semibold text-slate-600 mb-1 text-xs">📸 Condition photos from delivery</div>
+                            <div className="font-semibold text-slate-600 mb-1 text-xs inline-flex items-center gap-1"><PhotoIcon size={13} /> Condition photos from delivery</div>
                             <div className="flex flex-wrap gap-2">
                               {o.photos.map((p, i) => (
                                 <a key={i} href={p.url} target="_blank" rel="noreferrer" title="Open full size">
@@ -279,7 +283,7 @@ export default function AdminOrders() {
 
                         {o.signature && (
                           <div className="mt-4 border-t pt-3">
-                            <div className="font-semibold text-slate-600 mb-1 text-xs">✍️ Customer signature at delivery</div>
+                            <div className="font-semibold text-slate-600 mb-1 text-xs inline-flex items-center gap-1"><SignatureIcon size={13} /> Customer signature at delivery</div>
                             <a href={o.signature.url} target="_blank" rel="noreferrer" title="Open full size">
                               <img src={o.signature.url} alt="Customer signature" className="h-16 bg-white rounded-lg border border-slate-200" />
                             </a>

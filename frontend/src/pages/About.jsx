@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { EcoIcon, OnTimeIcon, HandshakeIcon, HeartIcon } from '../components/Icons.jsx';
 
 const values = [
-  { icon: '🌿', title: 'Eco-Friendly', desc: 'We use biodegradable, skin-safe cleaning solutions that are gentle on fabrics and the planet.' },
-  { icon: '⏱️', title: 'On-Time Promise', desc: 'Same-week turnaround with express 24-hour options when you need it fast.' },
-  { icon: '🤝', title: 'Trusted & Verified', desc: 'OTP-verified orders, transparent NPR pricing and live tracking — no surprises.' },
-  { icon: '💙', title: 'Local & Caring', desc: 'A Nepali business serving Nepali families, with service that treats your clothes like our own.' },
+  { Icon: EcoIcon, title: 'Eco-Friendly', desc: 'We use biodegradable, skin-safe cleaning solutions that are gentle on fabrics and the planet.' },
+  { Icon: OnTimeIcon, title: 'On-Time Promise', desc: 'Same-week turnaround with express 24-hour options when you need it fast.' },
+  { Icon: HandshakeIcon, title: 'Trusted & Verified', desc: 'OTP-verified orders, transparent NPR pricing and live tracking — no surprises.' },
+  { Icon: HeartIcon, title: 'Local & Caring', desc: 'A Nepali business serving Nepali families, with service that treats your clothes like our own.' },
 ];
 
 export default function About() {
@@ -38,7 +39,7 @@ export default function About() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <motion.div key={v.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="card p-6">
-              <div className="text-4xl mb-3">{v.icon}</div>
+              <div className="mb-3 text-brand-700"><v.Icon size={30} /></div>
               <h3 className="font-bold text-lg text-brand-800">{v.title}</h3>
               <p className="mt-2 text-sm text-slate-600">{v.desc}</p>
             </motion.div>

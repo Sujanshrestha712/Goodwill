@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api, { npr } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
+import { CheckIcon, CelebrateIcon, QuickServiceIcon, CartIcon } from '../components/Icons.jsx';
 import QuickServiceSection from '../components/QuickServiceSection.jsx';
 import QtyStepper from '../components/QtyStepper.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -55,13 +56,13 @@ function ItemCard({ item }) {
           {inCart ? (
             <>
               <QtyStepper qty={cartQty} onDecrement={() => setCartQty(item.id, cartQty - 1)} onIncrement={() => setCartQty(item.id, cartQty + 1)} className="self-start sm:self-auto" />
-              <span className="w-full sm:flex-1 text-center text-sm font-semibold text-green-600">✓ In your cart</span>
+              <span className="w-full sm:flex-1 text-center text-sm font-semibold text-green-600 inline-flex items-center justify-center gap-1"><CheckIcon size={13} /> In your cart</span>
             </>
           ) : (
             <>
               <QtyStepper qty={localQty} onDecrement={() => setLocalQty((q) => Math.max(1, q - 1))} onIncrement={() => setLocalQty((q) => q + 1)} className="self-start sm:self-auto" />
               <button onClick={handleAdd} className={`w-full sm:flex-1 btn !py-2 !px-2 sm:!px-6 text-sm whitespace-nowrap ${added ? 'bg-green-500 text-white' : 'bg-brand-700 text-white hover:bg-brand-800'}`}>
-                {added ? '✓ Added' : 'Add to Cart'}
+                {added ? <span className="inline-flex items-center gap-1"><CheckIcon size={13} /> Added</span> : 'Add to Cart'}
               </button>
             </>
           )}
@@ -85,7 +86,7 @@ export default function Services() {
     api.getItems().then(setItems).catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, []);
 
-  const QUICK_SERVICE = '⚡ Quick Service';
+  const QUICK_SERVICE = 'Quick Service';
   const hasQuickService = useMemo(() => items.some((i) => i.quickService), [items]);
   // Quick Service items never appear in the normal browsing grid — they have no
   // badge there, so mixing them in made it easy to add one by accident and hit
@@ -100,7 +101,7 @@ export default function Services() {
       {discountApplied > 0 && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           className="mb-6 max-w-md mx-auto flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-50 to-accent-50 border border-brand-200 px-4 py-3 text-sm font-semibold text-brand-700">
-          🎉 {npr(discountApplied)} discount ready — add items and it'll apply automatically at checkout!
+          <CelebrateIcon size={15} /> {npr(discountApplied)} discount ready — add items and it'll apply automatically at checkout!
         </motion.div>
       )}
       <div className="text-center max-w-2xl mx-auto">
@@ -121,7 +122,7 @@ export default function Services() {
                 : 'bg-gradient-to-r from-accent-50 to-orange-50 text-accent-700 border border-accent-300 hover:border-accent-500 animate-pulse-ring'
             }`}
           >
-            <span className={active === QUICK_SERVICE ? 'animate-bolt-shake inline-block' : 'inline-block'}>⚡</span> Quick Service
+            <QuickServiceIcon size={14} className={`fill-current ${active === QUICK_SERVICE ? 'animate-bolt-shake' : ''}`} /> Quick Service
           </button>
         )}
         <select
@@ -154,7 +155,7 @@ export default function Services() {
             className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md"
           >
             <Link to="/cart" className="flex items-center justify-between bg-gradient-to-r from-brand-700 to-brand-900 text-white rounded-2xl px-5 py-4 shadow-2xl hover:brightness-110 transition">
-              <span className="font-semibold">🛒 {count} item{count > 1 ? 's' : ''} · {npr(grandTotal)}</span>
+              <span className="font-semibold inline-flex items-center gap-1.5"><CartIcon size={16} /> {count} item{count > 1 ? 's' : ''} · {npr(grandTotal)}</span>
               <span className="btn-primary !py-2 !px-4 text-sm">View Cart →</span>
             </Link>
           </motion.div>

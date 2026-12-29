@@ -2,6 +2,10 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import {
+  DryCleanIcon, WashFoldIcon, SteamIronIcon, HouseholdIcon,
+  DeliveryIcon, SecureIcon, StarIcon,
+} from '../components/Icons.jsx';
 
 const fade = {
   hidden: { opacity: 0, y: 30 },
@@ -9,10 +13,10 @@ const fade = {
 };
 
 const services = [
-  { icon: '👔', title: 'Dry Cleaning', desc: 'Suits, coats, sarees & delicate fabrics cleaned with care.' },
-  { icon: '🧺', title: 'Wash & Fold', desc: 'Everyday laundry washed, folded and ready to wear.' },
-  { icon: '♨️', title: 'Steam Ironing', desc: 'Crisp, professional pressing for a sharp finish.' },
-  { icon: '🛏️', title: 'Household Items', desc: 'Blankets, curtains & bed sheets — deep cleaned.' },
+  { Icon: DryCleanIcon, title: 'Dry Cleaning', desc: 'Suits, coats, sarees & delicate fabrics cleaned with care.' },
+  { Icon: WashFoldIcon, title: 'Wash & Fold', desc: 'Everyday laundry washed, folded and ready to wear.' },
+  { Icon: SteamIronIcon, title: 'Steam Ironing', desc: 'Crisp, professional pressing for a sharp finish.' },
+  { Icon: HouseholdIcon, title: 'Household Items', desc: 'Blankets, curtains & bed sheets — deep cleaned.' },
 ];
 
 const steps = [
@@ -31,7 +35,7 @@ const testimonials = [
 const trust = ['Free Pickup & Delivery', 'Phone OTP Verified', 'Pay via eSewa / Khalti / Bank / COD', 'Same-week Turnaround', 'Eco-friendly Cleaning', 'Live Order Tracking'];
 
 // Smooth count-up when scrolled into view (respects prefers-reduced-motion).
-function Stat({ value, suffix, label, decimals = 0 }) {
+function Stat({ value, suffix, label, decimals = 0, star = false }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
   const [n, setN] = useState(0);
@@ -53,7 +57,10 @@ function Stat({ value, suffix, label, decimals = 0 }) {
   const shown = decimals ? n.toFixed(decimals) : Math.round(n).toLocaleString('en-IN');
   return (
     <div ref={ref}>
-      <div className="font-display text-2xl md:text-3xl font-extrabold text-accent-400">{shown}{suffix}</div>
+      <div className="font-display text-2xl md:text-3xl font-extrabold text-accent-400 flex items-center gap-0.5">
+        {shown}{suffix}
+        {star && <StarIcon size={18} className="fill-current" />}
+      </div>
       <div className="text-sm text-brand-200/80">{label}</div>
     </div>
   );
@@ -75,7 +82,7 @@ export default function Home() {
           <motion.div initial="hidden" animate="show" variants={fade}>
             <span className="badge glass-dark text-accent-200 mb-5">Nepal's #1 Dry Cleaning Service</span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.08]">
-              Fresh, Clean Clothes 🔗{' '}
+              Fresh, Clean Clothes{' '}
               <span className="text-gradient-anim">Delivered to Your Door</span>
             </h1>
 
@@ -94,7 +101,7 @@ export default function Home() {
             </div>
             <div className="mt-10 flex gap-8">
               <Stat value={5000} suffix="+" label="Orders Delivered" />
-              <Stat value={4.9} decimals={1} suffix="★" label="Customer Rating" />
+              <Stat value={4.9} decimals={1} star label="Customer Rating" />
               <Stat value={24} suffix="h" label="Express Option" />
             </div>
           </motion.div>
@@ -114,7 +121,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
               className="absolute -bottom-5 -left-5 glass rounded-2xl p-4 flex items-center gap-3 shadow-xl text-slate-800"
             >
-              <span className="text-3xl">🚚</span>
+              <DeliveryIcon size={28} className="text-brand-700" />
               <div>
                 <div className="font-bold">Free Pickup</div>
                 <div className="text-xs text-slate-500">On orders over Rs. 1,000</div>
@@ -125,7 +132,7 @@ export default function Home() {
               className="absolute -top-4 -right-3 glass rounded-2xl px-4 py-3 shadow-xl text-slate-800 animate-float-slow"
             >
               <div className="text-xs text-slate-500">Verified & Secure</div>
-              <div className="font-bold text-brand-700">🔒 OTP Checkout</div>
+              <div className="font-bold text-brand-700 flex items-center gap-1.5"><SecureIcon size={16} /> OTP Checkout</div>
             </motion.div>
           </motion.div>
         </div>
@@ -159,7 +166,7 @@ export default function Home() {
               key={s.title} custom={i} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fade}
               className="card card-hover p-6 group"
             >
-              <div className="w-14 h-14 grid place-items-center rounded-2xl bg-gradient-to-br from-brand-50 to-accent-50 text-3xl mb-4 group-hover:scale-110 transition-transform">{s.icon}</div>
+              <div className="w-14 h-14 grid place-items-center rounded-2xl bg-gradient-to-br from-brand-50 to-accent-50 mb-4 text-brand-700 group-hover:scale-110 transition-transform"><s.Icon size={26} /></div>
               <h3 className="font-bold text-lg text-brand-800">{s.title}</h3>
               <p className="mt-2 text-sm text-slate-600">{s.desc}</p>
             </motion.div>
@@ -198,7 +205,9 @@ export default function Home() {
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {testimonials.map((t, i) => (
             <motion.div key={t.name} custom={i} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fade} className="card card-hover p-6">
-              <div className="text-accent-500 text-lg">{'★'.repeat(t.stars)}</div>
+              <div className="text-accent-500 flex gap-0.5">
+                {Array.from({ length: t.stars }, (_, n) => <StarIcon key={n} size={16} className="fill-current" />)}
+              </div>
               <p className="mt-3 text-slate-700 italic">“{t.text}”</p>
               <div className="mt-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-600 to-brand-900 text-white grid place-items-center font-bold">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { KeyIcon, SuccessIcon, MailIcon, SmsIcon, DevModeIcon } from '../../components/Icons.jsx';
 import api from '../../api.js';
 import PasswordInput from '../../components/PasswordInput.jsx';
 import PhoneInput from '../../components/PhoneInput.jsx';
@@ -81,14 +82,14 @@ export default function ForgotPassword() {
       <div className="blob w-96 h-96 bg-brand-400/40 bottom-[-6rem] left-[-4rem] [animation-delay:-6s]" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative card p-8 w-full max-w-sm">
         <div className="flex items-center gap-2 font-display font-extrabold text-xl mb-1">
-          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow">🔑</span>
+          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-to-br from-accent-400 to-accent-600 text-white shadow-glow"><KeyIcon size={20} /></span>
           Reset Password
         </div>
         <p className="text-sm text-slate-500 mb-6">{STEPS[step]}</p>
 
         {done ? (
           <div className="text-center py-6">
-            <div className="text-5xl">✅</div>
+            <SuccessIcon size={48} strokeWidth={1.5} className="mx-auto text-green-500" />
             <h3 className="mt-3 text-lg font-bold text-brand-800">Password updated!</h3>
             <p className="text-slate-500 mt-1 text-sm">Taking you to your dashboard…</p>
           </div>
@@ -102,12 +103,12 @@ export default function ForgotPassword() {
               <label className="label">Send the reset code via</label>
               <div className="flex gap-2">
                 {[
-                  { id: 'email', label: '📧 Email' },
-                  { id: 'phone', label: '📱 SMS' },
+                  { id: 'email', label: 'Email', Icon: MailIcon },
+                  { id: 'phone', label: 'SMS', Icon: SmsIcon },
                 ].map((c) => (
                   <label key={c.id} className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold cursor-pointer transition ${channel === c.id ? 'border-brand-600 bg-brand-50' : 'border-slate-200 hover:border-slate-300'}`}>
                     <input type="radio" name="channel" checked={channel === c.id} onChange={() => setChannel(c.id)} className="accent-brand-700" />
-                    {c.label}
+                    <c.Icon size={14} /> {c.label}
                   </label>
                 ))}
               </div>
@@ -120,7 +121,7 @@ export default function ForgotPassword() {
             <p className="text-sm text-slate-600">We sent a 6-digit code to <b>{sentTo}</b>.</p>
             {devCode && (
               <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 text-xs">
-                🔧 Dev/mock mode — your code is <b>{devCode}</b>.
+                <DevModeIcon size={13} /> Dev/mock mode — your code is <b>{devCode}</b>.
               </div>
             )}
             <input
